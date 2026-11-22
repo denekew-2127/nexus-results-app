@@ -169,7 +169,7 @@ body.prp *{visibility:hidden}body.prp #rp,body.prp #rp *{visibility:visible}body
  </div>
 </section>
 </main>
-<footer><div class="dv"><img src="developer.jpg" alt="Denekew Bamlaku" onerror="this.parentNode.style.display='none'"></div><b>Developed by Denekew Bamlaku</b> · DB technologies<br>☎ 0925891806 · ✉ Denekewbamlaku2127@gmail.com<small style="display:block;margin-top:6px">© 2026 Nexus Academy. All rights reserved. · v21</small></footer>
+<footer><div class="dv"><img src="developer.jpg" alt="Denekew Bamlaku" onerror="this.parentNode.style.display='none'"></div><b>Developed by Denekew Bamlaku</b> · DB technologies<br>☎ 0925891806 · ✉ Denekewbamlaku2127@gmail.com<small style="display:block;margin-top:6px">© 2026 Nexus Academy. All rights reserved. · v23</small></footer>
 <script>
 var SUB,DEF=[["en","English",100],["ci","Citizenship",100],["ma","Mathematics",100],["ss","Social Studies",100],["gs","General Science",100],["am","Amharic as Mother Tongue",100]];
 var K="nexus_results_v1",D;
@@ -255,7 +255,7 @@ function expXl(){if(typeof XLSX==="undefined"){alert("Excel ላይብረሪ አ�
   hd=["No","ID","ስም (Name)","ጾታ","ዕድሜ","ክፍል","ቅርንጫፍ","ዞን","ወረዳ","ዓ.ም"].concat(SUB.map(function(x){return x[1]+" ("+x[2]+")"}),["ድምር","አማካይ %"]),rows=[hd];
  S.forEach(function(s){var CL=subsOf(s.gr),t=0,pc=0,sc=SUB.map(function(x){if(!CL.some(function(y){return y[0]===x[0]}))return"";var a=s.a&&s.a[x[0]];if(a===undefined||a===null||a==="")return"";a=+a||0;t+=a;pc+=a/x[2]*100;return a});
   rows.push([++n,s.id,s.name,s.g,s.age==null?"":s.age,s.gr,(cb[s.gr]||{}).name||s.br||"",s.z||"",s.w||"",s.y||""].concat(sc,[t,CL.length?Math.round(pc/CL.length*100)/100:0]))});
- var mr=[["ID","ስም (Name)","ክፍል","ትምህርት","ሴሚስተር"].concat(MC.map(function(c){return c[1]+" ("+c[2]+")"}),["Final Exam (25)"])];
+ var mr=[["ID","ስም (Name)","ክፍል","ትምህርት","ሴሚስተር"].concat(MC.map(function(c){return c[1]+" ("+c[2]+")"}),["Final Exam (30)"])];
  S.forEach(function(s){SUB.forEach(function(x){["1","2"].forEach(function(sem){var m=s.ml&&s.ml[x[0]+"_"+sem];if(!m||!Object.keys(m).length)return;
   mr.push([s.id,s.name,s.gr,x[1],sem==="1"?"I":"II"].concat(MC.map(function(c){return m[c[0]]==null?"":m[c[0]]}),[m.fe==null?"":m.fe]))})})});
  var by={};S.forEach(function(s){var o=by[s.gr]||(by[s.gr]={t:0,m:0,f:0});o.t++;if(/^m/i.test(s.g||""))o.m++;else if(/^f/i.test(s.g||""))o.f++});
@@ -268,7 +268,7 @@ function imp(el){var f=el.files[0];if(!f)return;var r=new FileReader();r.onload=
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
 </script><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
-var MC=[["w1","Work Sht 1",5],["t1","Test 1",10],["as","Asst",10],["mi","Mid",20],["w2","Work Sht 2",5],["t2","Test 2",10],["qu","Qus",5],["eb","Ex. B'k",10]];
+var MC=[["w1","Work Sht 1",5],["t1","Test 1",10],["as","Asst",5],["mi","Mid",20],["w2","Work Sht 2",5],["t2","Test 2",10],["qu","Qus",5],["eb","Ex. B'k",10]];
 function mlFill(){var c=$("m_s").value;$("m_s").innerHTML=subsOf(($("m_g").value||"").trim()).map(function(x){return '<option value="'+x[0]+'">'+esc(x[1])+'</option>'}).join("");if(c)$("m_s").value=c;
  var g={};D.s.forEach(function(x){g[x.gr]=1});$("gl").innerHTML=Object.keys(g).map(function(x){return '<option value="'+esc(x)+'">'}).join("")}
 var rs0=renderSubs;renderSubs=function(){rs0();mlFill()};
@@ -278,8 +278,8 @@ function mlCalc(){var rows=$("mt").querySelectorAll("tr[data-i]");for(var i=0;i<
 function mlOpen(){var g=$("m_g").value.trim(),k=$("m_s").value+"_"+$("m_q").value,L=D.s.filter(function(x){return x.gr===g}).sort(function(a,b){return a.name.localeCompare(b.name)});
  if(!L.length){$("mt").innerHTML="";$("mb").classList.add("hide");$("mm").textContent="በዚህ ክፍል ተማሪ የለም። ከታች ጨምር።";return}
  var inp=function(c,m){return '<td><input type="number" min="0" max="'+c[2]+'" data-k="'+c[0]+'" value="'+(m[c[0]]==null?"":m[c[0]])+'" style="width:56px;padding:4px"></td>'};
- $("mt").innerHTML='<tr><th>No</th><th>Name</th><th>Sex</th>'+MC.map(function(c){return '<th>'+c[1]+'<br>('+c[2]+')</th>'}).join("")+'<th>Sub total<br>(75)</th><th>Final<br>(25)</th><th>Total<br>(100)</th></tr>'+
- L.map(function(s,i){var m=s._m||(s.ml&&s.ml[k])||{};return '<tr data-i="'+esc(s.id)+'"><td>'+(i+1)+'</td><td>'+esc(s.name)+'</td><td>'+(s.g==="Male"?"M":"F")+'</td>'+MC.map(function(c){return inp(c,m)}).join("")+'<td class="st"></td>'+inp(["fe","",25],m)+'<td class="tt"></td></tr>'}).join("");
+ $("mt").innerHTML='<tr><th>No</th><th>Name</th><th>Sex</th>'+MC.map(function(c){return '<th>'+c[1]+'<br>('+c[2]+')</th>'}).join("")+'<th>Sub total<br>(70)</th><th>Final<br>(30)</th><th>Total<br>(100)</th></tr>'+
+ L.map(function(s,i){var m=s._m||(s.ml&&s.ml[k])||{};return '<tr data-i="'+esc(s.id)+'"><td>'+(i+1)+'</td><td>'+esc(s.name)+'</td><td>'+(s.g==="Male"?"M":"F")+'</td>'+MC.map(function(c){return inp(c,m)}).join("")+'<td class="st"></td>'+inp(["fe","",30],m)+'<td class="tt"></td></tr>'}).join("");
  $("mt").oninput=function(e){var t=e.target;if(t.value!==""&&+t.value>+t.max)t.value=t.max;if(+t.value<0)t.value=0;mlCalc()};
  $("mb").classList.remove("hide");$("mm").textContent="";mlCalc()}
 function mlSave(){var k=$("m_s").value+"_"+$("m_q").value,sx=SUB.filter(function(x){return x[0]===$("m_s").value})[0];if(!sx)return;
@@ -297,7 +297,7 @@ mlFill();
 var XH={worksht1:"w1",test1:"t1",asst:"as",mid:"mi",worksht2:"w2",test2:"t2",qus:"qu",exbk:"eb",finalexam:"fe",fe:"fe"};
 function nm(x){return String(x==null?"":x).toLowerCase().replace(/[^a-z0-9]/g,"")}
 function xlExport(){var rows=$("mt").querySelectorAll("tr[data-i]");if(!rows.length){$("mm").textContent="መጀመሪያ ማርክሊስት ክፈት";return}
- var A=[["No","Student Name","Sex"].concat(MC.map(function(c){return c[1]+" ("+c[2]+")"}),["Sub total (75)","Final Exam (25)","Total (100)"])];
+ var A=[["No","Student Name","Sex"].concat(MC.map(function(c){return c[1]+" ("+c[2]+")"}),["Sub total (70)","Final Exam (30)","Total (100)"])];
  rows.forEach(function(r,i){var td=r.querySelectorAll("td"),ip=r.querySelectorAll("input"),a=[i+1,td[1].textContent,td[2].textContent];
   for(var k=0;k<8;k++)a.push(ip[k].value===""?"":+ip[k].value);a.push(+r.querySelector(".st").textContent,ip[8].value===""?"":+ip[8].value,+r.querySelector(".tt").textContent);A.push(a)});
  var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(A),"Marklist");XLSX.writeFile(wb,"marklist_"+$("m_g").value.replace(/\s/g,"")+"_"+$("m_s").value+".xlsx")}
@@ -388,7 +388,8 @@ function rosterXl(only){var yr=String($("f_y").value||"2018"),all=only?[only]:Ob
 function trSub(kind){var rows=$("mt").querySelectorAll("tr[data-i]");if(!rows.length){$("mm").textContent="መጀመሪያ ማርክሊስት ክፈት";return}
  var q=kind==="q",so=$("m_s").selectedOptions[0],sx=so?so.textContent:"",g=$("m_g").value.trim(),t=$("m_t").value.trim(),yr=String($("f_y").value||"2018");
  var A=[["Nexus Academy"],[q?"1st Quarter transfer sheet":"Semester "+$("m_q").value+" transfer sheet"],["Name of teacher: "+t+"    Academic Year 2025/2026 or "+yr+" E.C"],["Subject: "+sx+"    Grade: "+g],
-  q?["No","Student Name","Sex","Work Sh't 1 (5)","Test 1 (10)","Mid (20)","Total (35)"]:["No","Student Name","Sex","Sub total (75)","Final Exam (25)","Total (100)","Remark"]];
+  q?["No","Student Name","Sex","Work Sh't 1 (5)","Test 1 (10)","Mid (20)","Total (35)"]:["No","Student Name","Sex","Sub total","Final Exam","Total","Remark"]];
+ if(!q)A.push(["","","","70%","30%","100%",""]);
  rows.forEach(function(r,i){var td=r.querySelectorAll("td"),v={},n=function(z){return z==null?"":z};r.querySelectorAll("input").forEach(function(e){v[e.dataset.k]=e.value===""?null:+e.value});
   if(q)A.push([i+1,td[1].textContent,td[2].textContent,n(v.w1),n(v.t1),n(v.mi),(v.w1||0)+(v.t1||0)+(v.mi||0)]);
   else{var st=0;["w1","t1","as","mi","w2","t2","qu","eb"].forEach(function(k){st+=v[k]||0});A.push([i+1,td[1].textContent,td[2].textContent,st,n(v.fe),st+(v.fe||0),""])}});
@@ -457,7 +458,7 @@ function RCK(){var v=window.RCV!=null?window.RCV:D.rc;return v&&v.length?v:null}
 function GV(){var v=window.GVV!=null?window.GVV:D.gv;return v!==false}
 function RV(k){var v=window.RVV!=null?window.RVV:D.rv;return!v||v[k]!==false}
 function setRv(){D.rv={c:$("rv_c").checked,b:$("rv_b").checked,s:$("rv_s").checked,p:$("rv_p").checked,t:$("rv_t").checked};persist();$("cm").textContent="✓ የደረጃ/Percentile/Status ማሳያ ቅንብር ተቀምጧል — ተማሪዎች ወዲያው ያዩታል"}
-function rcComps(){var C=MC.concat([["fe","Final",25]]),k=RCK();return k?C.filter(function(c){return k.indexOf(c[0])>-1}):C}
+function rcComps(){var C=MC.concat([["fe","Final",30]]),k=RCK();return k?C.filter(function(c){return k.indexOf(c[0])>-1}):C}
 function rcHtml(s,S){
  var C=rcComps(),mx=C.reduce(function(p,c){return p+c[2]},0),g=GV();
  var sum=function(m){if(!m)return null;var t=0;C.forEach(function(c){if(m[c[0]]!=null)t+=m[c[0]]});return t};
@@ -474,9 +475,9 @@ function rcHtml(s,S){
  +'<div style="margin-top:14px">Remarks: ________________________________________________</div>'
  +'<div style="display:flex;justify-content:space-between;margin-top:34px"><span>Homeroom Teacher: ____________</span><span>Director: ____________</span><span>Parent: ____________</span></div>'
  +'<div style="margin-top:14px;font-size:10px;color:#555;text-align:center">Nexus Academy · Wolkite · +251 944 299 218 · NexusAcademy2127@gmail.com</div></div>'}
-function rcDraw(){var C=MC.concat([["fe","Final",25]]),k=D.rc&&D.rc.length?D.rc:null;
+function rcDraw(){var C=MC.concat([["fe","Final",30]]),k=D.rc&&D.rc.length?D.rc:null;
  $("rcb").innerHTML=C.map(function(c){return'<label style="display:inline-block;margin:4px 12px 4px 0"><input type="checkbox" class="rck" style="width:auto" data-k="'+c[0]+'" onchange="rcTot()"'+(!k||k.indexOf(c[0])>-1?' checked':'')+'> '+esc(c[1])+' ('+c[2]+')</label>'}).join("");rcTot()}
-function rcTot(){var C=MC.concat([["fe","Final",25]]),t=0;document.querySelectorAll(".rck").forEach(function(e){if(e.checked)t+=C.filter(function(c){return c[0]===e.dataset.k})[0][2]});$("rct").textContent="Report card ጠቅላላ ነጥብ፦ "+t}
+function rcTot(){var C=MC.concat([["fe","Final",30]]),t=0;document.querySelectorAll(".rck").forEach(function(e){if(e.checked)t+=C.filter(function(c){return c[0]===e.dataset.k})[0][2]});$("rct").textContent="Report card ጠቅላላ ነጥብ፦ "+t}
 function setRc(){var ks=[].slice.call(document.querySelectorAll(".rck")).filter(function(e){return e.checked}).map(function(e){return e.dataset.k});
  if(!ks.length){$("cm").textContent="ቢያንስ አንድ ክፍል ይምረጡ።";return}D.rc=ks.length===9?[]:ks;persist();rcTot();$("cm").textContent="✓ Report card ቅንብር ተቀምጧል"}
 function setGv(){D.gv=$("gv").checked;persist();$("cm").textContent=D.gv?"✓ የደረጃ ፊደል ለተማሪ ይታያል":"✓ የደረጃ ፊደል ለተማሪ ተደብቋል"}
@@ -695,7 +696,7 @@ $("cl2").onclick=async function(e){var id=e.target.getAttribute("data-c");if(!id
  try{await updateDoc(doc(db,"complaints",id),{reply:t,status:"replied",rat:Date.now()});loadCp()}catch(x){alert("ስህተት: "+x.code)}};
 
 window.tmpCards=async function(){var g=$("m_g").value.trim(),sem=$("m_q").value;if(!g){$("mm").textContent="ክፍል ያስገቡ።";return}$("mm").textContent="እየጫነ...";
- try{var q=await getDocs(query(collection(db,"marks"),where("cls","==",g),where("sem","==",sem))),by={},C=MC.concat([["fe","Final",25]]);
+ try{var q=await getDocs(query(collection(db,"marks"),where("cls","==",g),where("sem","==",sem))),by={},C=MC.concat([["fe","Final",30]]);
   q.docs.forEach(function(d){var x=d.data();(by[x.sid]=by[x.sid]||[]).push(x)});
   var L=D.s.filter(function(x){return x.gr===g}).sort(function(a,b){return a.name.localeCompare(b.name)});
   if(!L.length){$("mm").textContent="በዚህ ክፍል ተማሪ የለም።";return}
