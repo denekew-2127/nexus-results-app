@@ -48,6 +48,7 @@ body.prp *{visibility:hidden}body.prp #rp,body.prp #rp *{visibility:visible}body
 #ced{position:fixed;inset:0;z-index:998;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px}#ced.hide{display:none}
 #ced .bx{background:var(--cd,#fff);color:var(--tx,#111);border:1px solid var(--bd);border-radius:12px;max-width:420px;width:100%;max-height:85vh;overflow:auto;padding:14px}
 #ced label{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}#ced input{width:auto;margin:0}
+#dvw{position:fixed;inset:0;z-index:998;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:10px}#dvw.hide{display:none}#dvw .bx{background:var(--cd,#fff);color:var(--tx,#111);border:1px solid var(--bd);border-radius:12px;max-width:96vw;max-height:88vh;overflow:auto;padding:14px}#dvw table{font-size:13px}#dvw th,#dvw td{padding:5px 7px;white-space:nowrap}
 </style><script>
 /* on-screen error banner + offline notice */
 (function(){function bar(id,css,txt,click){function put(){var d=document.getElementById(id);if(!d){d=document.createElement("div");d.id=id;d.style.cssText="position:fixed;left:8px;right:8px;z-index:99999;padding:10px 12px;border-radius:10px;font:13px system-ui;word-break:break-word;box-shadow:0 4px 18px #0006;"+css;document.body.appendChild(d)}d.textContent=txt;if(click)d.onclick=function(){d.remove()}}
@@ -75,6 +76,7 @@ body.prp *{visibility:hidden}body.prp #rp,body.prp #rp *{visibility:visible}body
   <button class="btn" onclick="login()">ግባ</button><div id="lm" class="msg"></div></div>
  <div id="tp" class="hide">
   <div class="card" id="dsh"></div>
+  <div class="card hide" id="dv"><h2>📊 የውጤት ክትትል <small>(ለማየት ብቻ)</small></h2><div id="dv_b"></div></div>
   <div class="card adm"><h2 id="ft">አዲስ ተማሪ ጨምር</h2>
    <div class="grid">
     <div style="grid-column:1/3"><label>ሙሉ ስም</label><input id="f_name"></div>
@@ -169,7 +171,7 @@ body.prp *{visibility:hidden}body.prp #rp,body.prp #rp *{visibility:visible}body
  </div>
 </section>
 </main>
-<footer><div class="dv"><img src="developer.jpg" alt="Denekew Bamlaku" onerror="this.parentNode.style.display='none'"></div><b>Developed by Denekew Bamlaku</b> · DB technologies<br>☎ 0925891806 · ✉ Denekewbamlaku2127@gmail.com<small style="display:block;margin-top:6px">© 2026 Nexus Academy. All rights reserved. · v23</small></footer>
+<footer><div class="dv"><img src="developer.jpg" alt="Denekew Bamlaku" onerror="this.parentNode.style.display='none'"></div><b>Developed by Denekew Bamlaku</b> · DB technologies<br>☎ 0925891806 · ✉ Denekewbamlaku2127@gmail.com<small style="display:block;margin-top:6px">© 2026 Nexus Academy. All rights reserved. · v24</small></footer>
 <script>
 var SUB,DEF=[["en","English",100],["ci","Citizenship",100],["ma","Mathematics",100],["ss","Social Studies",100],["gs","General Science",100],["am","Amharic as Mother Tongue",100]];
 var K="nexus_results_v1",D;
@@ -550,7 +552,7 @@ async function startApp0(){
   if(ss.empty&&D.s.length&&confirm("ዳታቤዙ ባዶ ነው። በዚህ ስልክ ላይ ያሉ "+D.s.length+" ተማሪዎች ወደ ዳታቤዝ ይጫኑ?")){ids=new Set();await syncAll()}
   else{D={s:ss.docs.map(function(d){return d.data()}),sub:cf.exists()?toSub(cf.data()):null,cl:cc.exists()?cc.data().list:[],cb:cc.exists()?(cc.data().map||{}):{},gs:cg.exists()?cg.data().gs:null,pm:cg.exists()?cg.data().pm:null,gv:cg.exists()?cg.data().gv:null,rc:cg.exists()?(cg.data().rc||[]):[],rv:cg.exists()?(cg.data().rv||null):null,cs:cf.exists()?(cf.data().cs||{}):{},v:2};norm();window.CSV=null;ids=new Set(D.s.map(function(x){return x.id}));last={};D.s.forEach(function(s){last[s.id]=JSON.stringify(s)})}
   renderSubs();$("lg").classList.add("hide");$("tp").classList.remove("hide");draw();
-  document.body.classList.toggle("tch",!isAdm);mlFill();if(ME)$("m_t").value=ME.name;loadCp();loadInbox();loadRp();loadMc();loadLv();loadDc();loadDp();loadNt();if(isAdm){$("ad").classList.remove("hide");loadAd()}else $("ad").classList.add("hide");dashDraw();showWel();
+  document.body.classList.toggle("tch",!isAdm);mlFill();if(ME)$("m_t").value=ME.name;loadCp();loadInbox();loadRp();loadMc();loadLv();loadDc();loadDp();loadNt();if(isAdm){$("ad").classList.remove("hide");loadAd()}else $("ad").classList.add("hide");dashDraw();showWel();dvLoad();
   try{if(sessionStorage.getItem("nx_pick")){sessionStorage.removeItem("nx_pick");var cx=JSON.parse(localStorage.getItem("nx_ctx")||"null");if(cx){if(cx.g){$("m_g").value=cx.g;if($("m_gs"))$("m_gs").value=cx.g}if(cx.s)$("m_s").value=cx.s;if(cx.q)$("m_q").value=cx.q;window.mlOpen().then(function(){$("mm").textContent="ገጹ ስለታደሰ ፋይሉን አንድ ጊዜ እንደገና ይምረጡ።"})}}}catch(e){}}
  catch(e){STARTED=false;$("lm").textContent="ዳታ ማንበብ አልተሳካም: "+e.code}}
 var out0=window.out;window.out=function(){out0();STARTED=false;try{sessionStorage.removeItem("nx_wel")}catch(e){}$("wel").classList.add("hide");try{sessionStorage.removeItem("nx_pick")}catch(e){}$("ad").classList.add("hide");signOut(auth)};
@@ -615,9 +617,9 @@ function dashDraw(){var d=$("dsh");if(!d||!auth.currentUser)return;
  }else{
   var cls=(ME&&ME.cls)||[],subs=(ME&&ME.sub)||[],mine=S.filter(function(x){return cls.indexOf(x.gr)>-1});
   h+=dsTiles([["የተመደቡ ክፍሎች",cls.length],["ትምህርቶች",subs.length],["ተማሪዎች",mine.length],["አዲስ ቅሬታ",cmpl]]);
-  h+=dsBtns([["mk","📋 Marklist"],["mc","📚 Material"],["cp","📨 ቅሬታ"],["ib","📥 መልዕክት"],["lv","🗓 ፈቃድ"]]);
+  h+=dsBtns(ME&&ME.role==="director"?[["dv","📊 የውጤት ክትትል"],["rp","📝 ሪፖርት"],["ib","📥 መልዕክት"],["lv","🗓 ፈቃድ"]]:[["mk","📋 Marklist"],["mc","📚 Material"],["cp","📨 ቅሬታ"],["ib","📥 መልዕክት"],["lv","🗓 ፈቃድ"]]);
   var rows=[];cls.forEach(function(c){var L=S.filter(function(x){return x.gr===c});subs.forEach(function(sc){var sx=SUB.filter(function(y){return y[0]===sc})[0];if(sx&&subsOf(c).some(function(y){return y[0]===sc}))rows.push([c,sx[1],L,sc])})});
-  h+='<h2 style="margin-top:6px">የውጤት አሞላል</h2>'+(rows.length?rows.slice(0,8).map(function(r){return dsBar(r[0]+" · "+r[1]+" · Sem I"+(SM&&SM["1"]===false?" 🔒":""),dsFill(r[2],r[3],"1"),r[2].length)+dsBar(r[0]+" · "+r[1]+" · Sem II"+(SM&&SM["2"]===false?" 🔒":""),dsFill(r[2],r[3],"2"),r[2].length,"b2")}).join("")+(rows.length>8?'<div class="msg" style="color:var(--mu)">… እና '+(rows.length-8)+' ተጨማሪ</div>':''):'<div class="msg">ክፍል ወይም ትምህርት አልተመደበልዎትም። Admin ያነጋግሩ።</div>');
+  if(!(ME&&ME.role==="director"))h+='<h2 style="margin-top:6px">የውጤት አሞላል</h2>'+(rows.length?rows.slice(0,8).map(function(r){return dsBar(r[0]+" · "+r[1]+" · Sem I"+(SM&&SM["1"]===false?" 🔒":""),dsFill(r[2],r[3],"1"),r[2].length)+dsBar(r[0]+" · "+r[1]+" · Sem II"+(SM&&SM["2"]===false?" 🔒":""),dsFill(r[2],r[3],"2"),r[2].length,"b2")}).join("")+(rows.length>8?'<div class="msg" style="color:var(--mu)">… እና '+(rows.length-8)+' ተጨማሪ</div>':''):'<div class="msg">ክፍል ወይም ትምህርት አልተመደበልዎትም። Admin ያነጋግሩ።</div>');
  }
  d.innerHTML=h}
 function showWel(){try{if(sessionStorage.getItem("nx_wel"))return;sessionStorage.setItem("nx_wel","1")}catch(e){}
@@ -858,7 +860,41 @@ var rd8=rdAd;rdAd=function(){rd8();riBuild()};
 
 var rs8=window.renderSubs;window.renderSubs=function(){rs8();csBuild()};
 $("m_g").addEventListener("change",function(){mlFill()});
+
+/* director: read-only follow-up of teachers' marks + reminders */
+var DVS=[],DVSEM="1";
+function dvOn(){return !isAdm&&ME&&ME.role==="director"}
+async function dvLoad(){var c=$("dv");if(!c)return;var on=dvOn();c.classList.toggle("hide",!on);if(!on)return;if($("mk"))$("mk").classList.add("hide");
+ try{var r=await getDocs(collection(db,"staff"));DVS=r.docs.map(function(d){return Object.assign({id:d.id},d.data())})}catch(e){DVS=[]}
+ dvDraw()}
+function dvClasses(){var cb=D.cb||{},all=Object.keys(clsAll()),mine=all.filter(function(c){return cb[c]&&cb[c].id===ME.branch});(ME.cls||[]).forEach(function(c){if(mine.indexOf(c)<0&&all.indexOf(c)>-1)mine.push(c)});if(!mine.length)mine=all;return mine.sort(cmp)}
+function dvRows(){var out=[];dvClasses().forEach(function(c){var L=D.s.filter(function(s){return s.gr===c});subsOf(c).forEach(function(x){
+  var T=DVS.filter(function(t){return t.role!=="director"&&(t.cls||[]).indexOf(c)>-1&&(t.sub||[]).indexOf(x[0])>-1});
+  out.push({c:c,sc:x[0],sn:x[1],T:T,tot:L.length,n:dsFill(L,x[0],DVSEM)})})});return out}
+function dvDraw(){var b=$("dv_b");if(!b)return;var rows=dvRows(),miss=rows.filter(function(r){return r.tot&&r.n<r.tot}),h='';
+ h+='<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><select id="dv_sem" style="width:auto" onchange="dvSem(this.value)"><option value="1"'+(DVSEM==="1"?" selected":"")+'>Semester I</option><option value="2"'+(DVSEM==="2"?" selected":"")+'>Semester II</option></select><b>ያልተሞሉ፦ '+miss.length+' / '+rows.length+'</b></div>';
+ if(miss.length)h+='<button class="btn" onclick="dvRemindAll()">📩 ላልተሞሉት ሁሉ ለመምህራን መልዕክት ላክ</button>';
+ var cur="";rows.forEach(function(r,i){if(r.c!==cur){cur=r.c;h+='<h2 style="margin:14px 0 6px;font-size:16px">'+esc(r.c)+' <small>('+r.tot+' ተማሪ)</small></h2>'}
+  var p=r.tot?Math.round(r.n/r.tot*100):0,col=(r.tot&&r.n>=r.tot)?"#16a34a":(r.n?"#f5b301":"#ef4444");
+  h+='<div style="border:1px solid var(--bd);border-radius:10px;padding:10px;margin:6px 0"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(r.sn)+'</b><span style="color:'+col+';font-weight:700">'+r.n+'/'+r.tot+'</span></div><div class="pb"><i style="width:'+p+'%;background:'+col+'"></i></div><small>'+(r.T.length?esc(r.T.map(function(t){return t.name}).join("፣ ")):"⚠ መምህር አልተመደበም")+'</small><div style="margin-top:6px"><button class="btn g" style="margin:0 6px 0 0;padding:5px 10px" data-v="'+i+'">👁 ተመልከት</button>'+(r.tot&&r.n<r.tot&&r.T.length?'<button class="btn" style="margin:0;padding:5px 10px" data-r="'+i+'">📩 አስታውስ</button>':'')+'</div></div>'});
+ if(!rows.length)h+='<div class="msg">ክፍል የለም።</div>';b.innerHTML=h;b._rows=rows}
+window.dvSem=function(v){DVSEM=v;dvDraw()};
+function dvView(r){var w=$("dvw"),L=D.s.filter(function(s){return s.gr===r.c}),sm=MC.reduce(function(a,c){return a+c[2]},0),
+ h='<div class="bx"><h2 style="margin-top:0">'+esc(r.c)+' — '+esc(r.sn)+' (Sem '+(DVSEM==="1"?"I":"II")+')</h2><div class="tw"><table><tr><th>#</th><th>Name</th>'+MC.map(function(c){return'<th>'+esc(c[1])+'<br>('+c[2]+')</th>'}).join("")+'<th>Sub<br>('+sm+')</th><th>Final<br>(30)</th><th>Total</th></tr>';
+ L.forEach(function(s,i){var m=(s.ml||{})[r.sc+"_"+DVSEM],st=0,cells=MC.map(function(c){var v=m&&m[c[0]];if(v!=null&&v!=="")st+=+v||0;return'<td>'+(v==null||v===""?"–":v)+'</td>'}).join(""),fe=m&&m.fe;
+  h+='<tr><td>'+(i+1)+'</td><td>'+esc(s.name)+'</td>'+cells+'<td>'+(m?st:"–")+'</td><td>'+(fe==null||fe===""?"–":fe)+'</td><td>'+(m?st+(+fe||0):"–")+'</td></tr>'});
+ h+='</table></div><div style="margin-top:10px"><button class="btn g" id="dvw_x">ዝጋ</button></div></div>';w.innerHTML=h;w.classList.remove("hide");$("dvw_x").onclick=function(){w.classList.add("hide")}}
+function dvKey(t,r){return"nx_dv_"+t.id+"_"+r.c+"_"+r.sc+"_"+DVSEM}
+async function dvRemind(list){var by={},skipped=0,now=Date.now();
+ list.forEach(function(r){r.T.forEach(function(t){var last=0;try{last=+localStorage.getItem(dvKey(t,r))||0}catch(e){}if(now-last<43200000){skipped++;return}(by[t.id]=by[t.id]||{t:t,items:[]}).items.push(r.c+" — "+r.sn+" (Sem "+(DVSEM==="1"?"I":"II")+": "+r.n+"/"+r.tot+")")})});
+ var ids=Object.keys(by);if(!ids.length){alert(skipped?"ለእነዚህ ባለፉት 12 ሰዓታት መልዕክት ተልኳል።":"ምንም የሚላክ የለም።");return}
+ if(!confirm(ids.length+" መምህር(ራት) መልዕክት ይደርሳቸዋል። ይላክ?"))return;
+ var ok=0,fail="";for(var i=0;i<ids.length;i++){var g=by[ids[i]];try{await addDoc(collection(db,"inbox"),{from:auth.currentUser.uid,to:g.t.id,toName:g.t.name||"",text:("📣 ከዳይሬክተር "+(ME.name||"")+"፦ የሚከተለው ውጤት አልተሞላም — "+g.items.join("፤ ")+"። እባክዎ ይሙሉ።").slice(0,480),at:Date.now()});ok++;list.forEach(function(r){if(r.T.some(function(t){return t.id===g.t.id}))try{localStorage.setItem(dvKey(g.t,r),String(now))}catch(e){}})}catch(e){fail=e.code||"error"}}
+ alert(ok?("✓ "+ok+" መልዕክት ተልኳል"+(ok<ids.length?" — "+(ids.length-ok)+" አልተላከም":"")):(fail==="permission-denied"?"መልዕክት መላክ አልተፈቀደም። Admin የ Firebase Rules ን ማዘመን አለበት።":"መልዕክት አልተላከም: "+fail))}
+window.dvRemindAll=function(){var rows=$("dv_b")._rows||[];dvRemind(rows.filter(function(r){return r.tot&&r.n<r.tot&&r.T.length}))};
+$("dv_b").addEventListener("click",function(e){var v=e.target.getAttribute&&e.target.getAttribute("data-v"),r=e.target.getAttribute&&e.target.getAttribute("data-r"),rows=$("dv_b")._rows||[];if(v!=null&&rows[v])dvView(rows[v]);else if(r!=null&&rows[r])dvRemind([rows[r]])});
 </script>
 <div id="wel" class="hide"></div>
 <div id="ced" class="hide"></div>
+<div id="dvw" class="hide"></div>
 </body></html>
