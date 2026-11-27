@@ -113,7 +113,7 @@ body.prp *{visibility:hidden}body.prp #rp,body.prp #rp *{visibility:visible}body
     <select id="cs_c" onchange="csDraw()" onfocus="csBuild()"></select>
     <div id="cs_box" class="tsbox" style="margin:8px 0"></div>
     <label style="display:block;margin:6px 0"><input type="checkbox" id="cs_all" style="width:auto" checked> ለአንድ ደረጃ ክፍሎች ሁሉ ተግብር (ለምሳሌ ሁሉም Grade 1)</label>
-    <button class="btn g" onclick="csSave()">💾 ትምህርቶቹን አስቀምጥ</button> <small id="cs_m"></small></div>
+    <small style="display:block;margin:-2px 0 6px;opacity:.8">✏️ በቀኝ በኩል ባለው ሳጥን የትምህርቱን ስም ለዚህ ክፍል ብቻ ይቀይሩ (ለምሳሌ General Science → ሳይንስ)። ለአንድ ክፍል ብቻ ከሆነ ከላይ ያለውን «ለአንድ ደረጃ ክፍሎች ሁሉ» ምልክት ያንሱ።</small><button class="btn g" onclick="csSave()">💾 ትምህርቶቹን አስቀምጥ</button> <small id="cs_m"></small></div>
    <div style="margin:10px 0"><b>📊 ለተማሪ የሚታዩ (አሳይ / ደብቅ)</b>
     <label style="display:block;margin:6px 0"><input type="checkbox" id="rv_c" style="width:auto" onchange="setRv()"> Class Rank (በክፍል ደረጃ)</label>
     <label style="display:block;margin:6px 0"><input type="checkbox" id="rv_b" style="width:auto" onchange="setRv()"> Branch Rank (በቅርንጫፍ ደረጃ)</label>
@@ -180,13 +180,14 @@ function load(){try{D=JSON.parse(localStorage.getItem(K))}catch(e){D=null}
  norm()}
 function sortS(){try{if(!D||!D.s)return;D.s.sort(function(a,b){return String(a.gr||"").localeCompare(String(b.gr||""),undefined,{numeric:true})||String(a.name||"").trim().localeCompare(String(b.name||"").trim(),undefined,{sensitivity:"base"})})}catch(e){}}
 function norm(){if(D.v!==2){var OM={en:60,ci:60,ma:40,ss:60,gs:60,am:60};D.s.forEach(function(x){for(var k in OM){if(x.a[k]!=null)x.a[k]=Math.round(x.a[k]/OM[k]*100)}});D.v=2}
- if(!D.sub||!D.sub.length)D.sub=DEF.map(function(x){return x.slice()});SUB=D.sub;if(!D.cl)D.cl=[];if(!D.cb)D.cb={};if(!D.cs)D.cs={};if(!D.gs)D.gs="90:A,80:B,70:C,60:D,50:E,0:F";if(D.pm==null)D.pm=50;if(D.gv==null)D.gv=true;if(D.rv==null)D.rv={c:true,b:true,s:true,p:true,t:true};sortS()}
+ if(!D.sub||!D.sub.length)D.sub=DEF.map(function(x){return x.slice()});SUB=D.sub;if(!D.cl)D.cl=[];if(!D.cb)D.cb={};if(!D.cs)D.cs={};if(!D.cn)D.cn={};if(!D.gs)D.gs="90:A,80:B,70:C,60:D,50:E,0:F";if(D.pm==null)D.pm=50;if(D.gv==null)D.gv=true;if(D.rv==null)D.rv={c:true,b:true,s:true,p:true,t:true};sortS()}
 function persist(){try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}}
 load();
 function $(i){return document.getElementById(i)}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function r2(n){return Math.round(n*100)/100}
-function subsOf(gr,base,cs){base=base||SUB;cs=cs||(window.CSV!=null?window.CSV:(D&&D.cs))||{};var l=cs[gr];return(l&&l.length)?base.filter(function(x){return l.indexOf(x[0])>-1}):base}
+function snm(gr,k,def){var cn=(window.CNV!=null?window.CNV:(D&&D.cn))||{},o=cn[String(gr||"").trim()];return(o&&o[k])?o[k]:def}
+function subsOf(gr,base,cs){base=base||SUB;cs=cs||(window.CSV!=null?window.CSV:(D&&D.cs))||{};var l=cs[gr],r=(l&&l.length)?base.filter(function(x){return l.indexOf(x[0])>-1}):base;return r.map(function(x){var n=snm(gr,x[0],x[1]);return n===x[1]?x:[x[0],n,x[2]]})}
 function calc(s){var t=0,m=0,L=subsOf(s.gr),rows=L.map(function(x){var a=+s.a[x[0]]||0,sc=a/x[2]*100;t+=sc;m+=a;return{n:x[1],a:a,o:x[2],sc:sc}});
  return{rows:rows,total:t,mark:m,avg:L.length?t/L.length:0}}
 function pct(s){var me=calc(s).total,n=D.s.length;if(n<2)return 100;var b=D.s.filter(function(o){return calc(o).total<me}).length;return b/(n-1)*100}
@@ -245,13 +246,13 @@ $("lt").onclick=function(e){var t=e.target,id=t.getAttribute("data-e"),dl=t.getA
 function exp(){var b=new Blob([JSON.stringify(D)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="nexus-results.json";a.click()}
 /* per-class subjects (admin) */
 function csBuild(){var sl=$("cs_c");if(!sl)return;var v=sl.value,all=Object.keys(clsAll()).sort(cmp);sl.innerHTML=all.map(function(c){return'<option value="'+esc(c)+'">'+esc(c)+'</option>'}).join("");if(v&&all.indexOf(v)>-1)sl.value=v;csDraw()}
-function csDraw(){var c=$("cs_c").value,l=(D.cs||{})[c];$("cs_box").innerHTML=(SUB||[]).map(function(x){return'<label><input type="checkbox" value="'+esc(x[0])+'"'+(!l||!l.length||l.indexOf(x[0])>-1?' checked':'')+'> '+esc(x[1])+'</label>'}).join("")}
+function csDraw(){var c=$("cs_c").value,l=(D.cs||{})[c];$("cs_box").innerHTML=(SUB||[]).map(function(x){return'<div style="display:flex;align-items:center;gap:8px"><label style="flex:1;margin:0"><input type="checkbox" style="width:auto" value="'+esc(x[0])+'"'+(!l||!l.length||l.indexOf(x[0])>-1?' checked':'')+'> '+esc(x[1])+'</label><input class="cs_n" data-k="'+esc(x[0])+'" placeholder="'+esc(x[1])+'" value="'+esc(((D.cn||{})[c]||{})[x[0]]||"")+'" title="በዚህ ክፍል የሚታየው ስም (ባዶ = ነባሩ ስም)" style="flex:1;padding:6px 8px"></div>'}).join("")}
 function csKey(c){var m=/(\d+)\s*[A-Za-z]?\s*(\(.*\))?/.exec(c);return m?m[1]+"|"+(m[2]||""):c}
-function csSave(){var c=$("cs_c").value;if(!c)return;var ch=[].slice.call($("cs_box").querySelectorAll("input:checked")).map(function(e){return e.value});
+function csSave(){var c=$("cs_c").value;if(!c)return;var ch=[].slice.call($("cs_box").querySelectorAll("input[type=checkbox]:checked")).map(function(e){return e.value}),nm0={};[].slice.call($("cs_box").querySelectorAll("input.cs_n")).forEach(function(e){var v=e.value.trim(),d=(SUB.filter(function(x){return x[0]===e.dataset.k})[0]||[])[1];if(v&&v!==d)nm0[e.dataset.k]=v});
  if(!ch.length){$("cs_m").textContent="ቢያንስ አንድ ትምህርት ይምረጡ።";return}
  var T=$("cs_all").checked?Object.keys(clsAll()).filter(function(x){return csKey(x)===csKey(c)}):[c];if(!D.cs)D.cs={};
- T.forEach(function(t){if(ch.length===SUB.length)delete D.cs[t];else D.cs[t]=ch.slice()});
- window.CSV=null;persist();draw();$("cs_m").textContent="✓ ለ "+T.length+" ክፍል ተቀመጠ — አማካይ በእነዚህ ትምህርቶች ብቻ ይሰላል"}
+ if(!D.cn)D.cn={};T.forEach(function(t){if(ch.length===SUB.length)delete D.cs[t];else D.cs[t]=ch.slice();if(Object.keys(nm0).length)D.cn[t]=Object.assign({},nm0);else delete D.cn[t]});
+ window.CSV=null;window.CNV=null;persist();draw();if(typeof mlFill==="function")try{mlFill()}catch(e){}$("cs_m").textContent="✓ ለ "+T.length+" ክፍል ("+T.join(", ")+") ተቀመጠ — ትምህርቶቹና ስሞቹ ለመምህራንና በተማሪ ውጤት ላይ ይታያሉ"}
 function expXl(){if(typeof XLSX==="undefined"){alert("Excel ላይብረሪ አልተጫነም — ኢንተርኔት ያረጋግጡና ገጹን ያድሱ።");return}
  var cb=D.cb||{},S=D.s.slice().sort(function(a,b){return cmp(a.gr,b.gr)||String(a.name).localeCompare(String(b.name))}),n=0,
   hd=["No","ID","ስም (Name)","ጾታ","ዕድሜ","ክፍል","ቅርንጫፍ","ዞን","ወረዳ","ዓ.ም"].concat(SUB.map(function(x){return x[1]+" ("+x[2]+")"}),["ድምር","አማካይ %"]),rows=[hd];
@@ -371,7 +372,7 @@ function rosterImport(f,one){if(!f)return;if($("ri_b").value&&!($("ri_s").value|
 function isTransfer(ws){return XLSX.utils.sheet_to_json(ws,{header:1,defval:""}).slice(0,6).some(function(r){return r.some(function(c){return/transfer/i.test(String(c))})})}
 function rosterXl(only){var yr=String($("f_y").value||"2018"),all=only?[only]:Object.keys(clsAll()).sort(cmp),wb=XLSX.utils.book_new(),n0=0;
  all.forEach(function(g){var L=D.s.filter(function(x){return x.gr===g}).sort(function(a,b){return a.name.localeCompare(b.name)});if(!L.length)return;
-  var S=SUB.filter(function(x){return L.some(function(s){return(s.ml&&(s.ml[x[0]+"_1"]||s.ml[x[0]+"_2"]))||(s.a&&s.a[x[0]]!=null)})});if(!S.length)S=SUB;
+  var S=SUB.filter(function(x){return L.some(function(s){return(s.ml&&(s.ml[x[0]+"_1"]||s.ml[x[0]+"_2"]))||(s.a&&s.a[x[0]]!=null)})});if(!S.length)S=SUB;S=S.map(function(x){return[x[0],snm(g,x[0],x[1]),x[2]]});
   var sv=function(s,x,sem){var m=s.ml&&s.ml[x[0]+"_"+sem];if(!m)return null;var t=0;for(var k in m)t+=m[k];return Math.round(t*10)/10};
   var rows=L.map(function(s){var a=S.map(function(x){return sv(s,x,"1")}),b=S.map(function(x){return sv(s,x,"2")}),
    c=S.map(function(x,i){var v=[a[i],b[i]].filter(function(z){return z!=null});return v.length?Math.round(v.reduce(function(p,q){return p+q},0)/v.length*10)/10:(s.a&&s.a[x[0]]!=null?s.a[x[0]]:null)});return{s:s,r:[a,b,c]}});
@@ -405,7 +406,7 @@ function topXl(){var A=[["Rank","Name","Grade","Total","Average"]];topL().forEac
 var card0=card;card=function(s){var h=card0(s),ca="";
  var rk=(s.rk&&(RV("c")||RV("b")||RV("s")))?'<div class="card"><h2>Rank</h2><div class="sum">'+(RV("c")?'<div><span>Class Rank</span><b>'+s.rk+' / '+s.cn+'</b></div>':'')+'<div><span>Class</span><b>'+esc(s.gr)+'</b></div>'+(s.br?'<div><span>Branch</span><b>'+esc(s.br)+'</b></div>':'')+(s.rb&&RV("b")?'<div><span>Branch Rank</span><b>'+s.rb+' / '+s.nb+'</b></div>':'')+(s.ra&&RV("s")?'<div><span>School Rank</span><b>'+s.ra+' / '+s.na+'</b></div>':'')+'</div></div>':'';
  SUB.forEach(function(x){["1","2"].forEach(function(z){var m=s.ml&&s.ml[x[0]+"_"+z];if(!m)return;
-  ca+='<tr><td>'+esc(x[1])+' (S'+z+')</td>'+MC.map(function(c){return'<td>'+(m[c[0]]==null?"-":m[c[0]])+'</td>'}).join("")+'<td>'+(m.fe==null?"-":m.fe)+'</td></tr>'})});
+  ca+='<tr><td>'+esc(snm(s.gr,x[0],x[1]))+' (S'+z+')</td>'+MC.map(function(c){return'<td>'+(m[c[0]]==null?"-":m[c[0]])+'</td>'}).join("")+'<td>'+(m.fe==null?"-":m.fe)+'</td></tr>'})});
  if(ca)ca='<div class="card"><h2>Continuous Assessment</h2><div class="tw"><table><tr><th>Subject</th>'+MC.map(function(c){return'<th>'+c[1]+'</th>'}).join("")+'<th>Final</th></tr>'+ca+'</table></div></div>';
  var c=calc(s),gc=!GV()?'':'<div class="card"><h2>Grades</h2><div class="tw"><table><tr><th>Subject</th><th>Score</th><th>Grade</th></tr>'+c.rows.map(function(r){return'<tr><td>'+esc(r.n)+'</td><td>'+r2(r.sc)+'</td><td><b>'+gl(r.sc)+'</b></td></tr>'}).join("")+'<tr><td><b>Average</b></td><td>'+r2(c.avg)+'</td><td><b>'+gl(c.avg)+'</b></td></tr></table></div></div>',ph=s.ph?'<div class="card" style="text-align:center"><img src="'+s.ph+'" style="width:110px;border-radius:8px"></div>':'';
  return '<div class="card" style="text-align:center"><img src="logo.png" alt="" style="width:72px;height:72px" onerror="this.style.display=\'none\'"><h2 style="margin:6px 0 0">Nexus Academy</h2><div style="color:#667085">Student Result Report</div></div>'+ph+h+gc+rk+ca+'<button class="btn noprint" onclick="window.print()">📄 PDF አውርድ / አትም</button> <button class="btn noprint" onclick="rcPrint()">📘 Report Card (PDF)</button>'};
@@ -515,7 +516,7 @@ async function syncAll(){var ops=[],nl={};
  ids.forEach(function(i){if(!D.s.some(function(x){return x.id===i}))ops.push(function(b){b.delete(doc(db,"students",i))})});
  ops.push(function(b){b.set(doc(db,"config","grades"),{gs:D.gs,pm:D.pm,gv:D.gv!==false,rc:D.rc||[],rv:D.rv||{c:true,b:true,s:true,p:true,t:true}})});
  ops.push(function(b){b.set(doc(db,"config","classes"),{list:D.cl||[],map:D.cb||{}})});
- ops.push(function(b){b.set(doc(db,"config","subjects"),{sub:D.sub.map(function(x){return{k:x[0],n:x[1],m:x[2]}}),cs:D.cs||{}})});
+ ops.push(function(b){b.set(doc(db,"config","subjects"),{sub:D.sub.map(function(x){return{k:x[0],n:x[1],m:x[2]}}),cs:D.cs||{},cn:D.cn||{}})});
  for(var i=0;i<ops.length;i+=400){var b=writeBatch(db);ops.slice(i,i+400).forEach(function(o){o(b)});await b.commit()}
  Object.keys(nl).forEach(function(k){last[k]=nl[k]});ids.forEach(function(i){if(!D.s.some(function(x){return x.id===i}))delete last[i]});
  ids=new Set(D.s.map(function(x){return x.id}))}
@@ -534,7 +535,7 @@ window.look=async function(){var inp=$("rq"),q=inp.value.trim(),m=$("rm");$("res
   DIR=r[3].exists()?r[3].data().t:[];m.style.color="";
   if(!sd.exists()){fl.push(Date.now());try{localStorage.setItem("nx_fl",JSON.stringify(fl))}catch(e){}m.textContent="የምዝገባ ቁጥር «"+q+"» አልተገኘም። ቁጥሩን አረጋግጠው ደግመው ይሞክሩ፣ ወይም ትምህርት ቤቱን ይጠይቁ።";return}
   try{localStorage.removeItem("nx_fl")}catch(e){}var st=sd.data();m.textContent=(Object.keys(st.a||{}).length||Object.keys(st.ml||{}).length)?"":"ለ «"+st.name+"» ውጤት ገና አልታተመም።";
-  var keep=SUB;if(r[1].exists())SUB=toSub(r[1].data());window.SUBV=SUB;window.CSV=r[1].exists()?(r[1].data().cs||{}):null;
+  var keep=SUB;if(r[1].exists())SUB=toSub(r[1].data());window.SUBV=SUB;window.CSV=r[1].exists()?(r[1].data().cs||{}):null;window.CNV=r[1].exists()?(r[1].data().cn||{}):null;
   try{$("res").innerHTML=card(st)+cbox();window.CBS=st;loadCbl();loadMat();loadNtS();$("res").scrollIntoView({behavior:"smooth"})}finally{SUB=keep}}
  catch(e){m.style.color="";m.textContent=(!navigator.onLine||(e&&e.code==="unavailable"))?"ኢንተርኔት የለም። ግንኙነትዎን አረጋግጠው ደግመው ይሞክሩ።":"ችግር ተፈጥሯል፤ ደግመው ይሞክሩ። ("+((e&&e.code)||"")+")"}};
 window.login=async function(){$("lm").textContent="";
@@ -550,7 +551,7 @@ async function startApp0(){
  if(!isAdm){var sd=await getDoc(doc(db,"staff",auth.currentUser.uid));if(!sd.exists()){STARTED=false;await signOut(auth);$("lm").textContent="ይህ መለያ በ Admin አልተመዘገበም።";return}ME=sd.data()}
  try{var ss=await getDocs(collection(db,"students")),cf=await getDoc(doc(db,"config","subjects")),cc=await getDoc(doc(db,"config","classes")),cg=await getDoc(doc(db,"config","grades")),cs=await getDoc(doc(db,"config","sem"));SM=cs.exists()?cs.data():{"1":true,"2":true};
   if(ss.empty&&D.s.length&&confirm("ዳታቤዙ ባዶ ነው። በዚህ ስልክ ላይ ያሉ "+D.s.length+" ተማሪዎች ወደ ዳታቤዝ ይጫኑ?")){ids=new Set();await syncAll()}
-  else{D={s:ss.docs.map(function(d){return d.data()}),sub:cf.exists()?toSub(cf.data()):null,cl:cc.exists()?cc.data().list:[],cb:cc.exists()?(cc.data().map||{}):{},gs:cg.exists()?cg.data().gs:null,pm:cg.exists()?cg.data().pm:null,gv:cg.exists()?cg.data().gv:null,rc:cg.exists()?(cg.data().rc||[]):[],rv:cg.exists()?(cg.data().rv||null):null,cs:cf.exists()?(cf.data().cs||{}):{},v:2};norm();window.CSV=null;ids=new Set(D.s.map(function(x){return x.id}));last={};D.s.forEach(function(s){last[s.id]=JSON.stringify(s)})}
+  else{D={s:ss.docs.map(function(d){return d.data()}),sub:cf.exists()?toSub(cf.data()):null,cl:cc.exists()?cc.data().list:[],cb:cc.exists()?(cc.data().map||{}):{},gs:cg.exists()?cg.data().gs:null,pm:cg.exists()?cg.data().pm:null,gv:cg.exists()?cg.data().gv:null,rc:cg.exists()?(cg.data().rc||[]):[],rv:cg.exists()?(cg.data().rv||null):null,cs:cf.exists()?(cf.data().cs||{}):{},cn:cf.exists()?(cf.data().cn||{}):{},v:2};norm();window.CSV=null;window.CNV=null;ids=new Set(D.s.map(function(x){return x.id}));last={};D.s.forEach(function(s){last[s.id]=JSON.stringify(s)})}
   renderSubs();$("lg").classList.add("hide");$("tp").classList.remove("hide");draw();
   document.body.classList.toggle("tch",!isAdm);mlFill();if(ME)$("m_t").value=ME.name;loadCp();loadInbox();loadRp();loadMc();loadLv();loadDc();loadDp();loadNt();if(isAdm){$("ad").classList.remove("hide");loadAd()}else $("ad").classList.add("hide");dashDraw();showWel();dvLoad();
   try{if(sessionStorage.getItem("nx_pick")){sessionStorage.removeItem("nx_pick");var cx=JSON.parse(localStorage.getItem("nx_ctx")||"null");if(cx){if(cx.g){$("m_g").value=cx.g;if($("m_gs"))$("m_gs").value=cx.g}if(cx.s)$("m_s").value=cx.s;if(cx.q)$("m_q").value=cx.q;window.mlOpen().then(function(){$("mm").textContent="ገጹ ስለታደሰ ፋይሉን አንድ ጊዜ እንደገና ይምረጡ።"})}}}catch(e){}}
@@ -618,7 +619,7 @@ function dashDraw(){var d=$("dsh");if(!d||!auth.currentUser)return;
   var cls=(ME&&ME.cls)||[],subs=(ME&&ME.sub)||[],mine=S.filter(function(x){return cls.indexOf(x.gr)>-1});
   h+=dsTiles([["የተመደቡ ክፍሎች",cls.length],["ትምህርቶች",subs.length],["ተማሪዎች",mine.length],["አዲስ ቅሬታ",cmpl]]);
   h+=dsBtns(ME&&ME.role==="director"?[["dv","📊 የውጤት ክትትል"],["rp","📝 ሪፖርት"],["ib","📥 መልዕክት"],["lv","🗓 ፈቃድ"]]:[["mk","📋 Marklist"],["mc","📚 Material"],["cp","📨 ቅሬታ"],["ib","📥 መልዕክት"],["lv","🗓 ፈቃድ"]]);
-  var rows=[];cls.forEach(function(c){var L=S.filter(function(x){return x.gr===c});subs.forEach(function(sc){var sx=SUB.filter(function(y){return y[0]===sc})[0];if(sx&&subsOf(c).some(function(y){return y[0]===sc}))rows.push([c,sx[1],L,sc])})});
+  var rows=[];cls.forEach(function(c){var L=S.filter(function(x){return x.gr===c});subs.forEach(function(sc){var sx=SUB.filter(function(y){return y[0]===sc})[0];if(sx&&subsOf(c).some(function(y){return y[0]===sc}))rows.push([c,snm(c,sc,sx[1]),L,sc])})});
   if(!(ME&&ME.role==="director"))h+='<h2 style="margin-top:6px">የውጤት አሞላል</h2>'+(rows.length?rows.slice(0,8).map(function(r){return dsBar(r[0]+" · "+r[1]+" · Sem I"+(SM&&SM["1"]===false?" 🔒":""),dsFill(r[2],r[3],"1"),r[2].length)+dsBar(r[0]+" · "+r[1]+" · Sem II"+(SM&&SM["2"]===false?" 🔒":""),dsFill(r[2],r[3],"2"),r[2].length,"b2")}).join("")+(rows.length>8?'<div class="msg" style="color:var(--mu)">… እና '+(rows.length-8)+' ተጨማሪ</div>':''):'<div class="msg">ክፍል ወይም ትምህርት አልተመደበልዎትም። Admin ያነጋግሩ።</div>');
  }
  d.innerHTML=h}
@@ -631,7 +632,7 @@ function showWel(){try{if(sessionStorage.getItem("nx_wel"))return;sessionStorage
 window.welClose=function(){var w=$("wel");if(w)w.classList.add("hide")};
 /*DSH_END*/
 var mf1=window.mlFill;window.mlFill=function(){mf1();if(!isAdm&&ME){var c=$("m_s").value;
- $("m_s").innerHTML=SUB.filter(function(x){return(ME.sub||[]).indexOf(x[0])>-1}).map(function(x){return'<option value="'+x[0]+'">'+esc(x[1])+'</option>'}).join("");if(c)$("m_s").value=c;
+ var g0=($("m_g").value||"").trim();$("m_s").innerHTML=SUB.filter(function(x){return(ME.sub||[]).indexOf(x[0])>-1}).map(function(x){return'<option value="'+x[0]+'">'+esc(snm(g0,x[0],x[1]))+'</option>'}).join("");if(c)$("m_s").value=c;
  $("gl").innerHTML=(ME.cls||[]).map(function(x){return'<option value="'+esc(x)+'">'}).join("")}};
 /* teacher: class drop list limited to assigned classes */
 function gsOne(iid,sid){var inp=$(iid),sl=$(sid);if(!inp)return;
@@ -738,7 +739,7 @@ async function loadMc(){var uid=auth.currentUser.uid;
 window.addMat=async function(){var t=$("mc_t").value.trim(),u=$("mc_u").value.trim(),c=$("mc_c").value.trim(),sub=$("mc_s").value,sx=SUB.filter(function(y){return y[0]===sub})[0];
  if(!t||!/^https:\/\//i.test(u)||!c||!sx){$("mc_m").textContent="ርዕስ፣ ክፍል እና በ https:// የሚጀምር ሊንክ ያስገቡ።";return}
  if(!isAdm&&(ME.cls||[]).indexOf(c)<0){$("mc_m").textContent="ይህ ክፍል አልተመደበልዎትም።";return}
- try{await addDoc(collection(db,"materials"),{cls:c,sub:sub,subName:sx[1],title:t,url:u,by:auth.currentUser.uid,byName:isAdm?"Admin":ME.name,at:Date.now()});
+ try{await addDoc(collection(db,"materials"),{cls:c,sub:sub,subName:snm(c,sub,sx[1]),title:t,url:u,by:auth.currentUser.uid,byName:isAdm?"Admin":ME.name,at:Date.now()});
   $("mc_t").value="";$("mc_u").value="";$("mc_m").textContent="✓ ተጋርቷል";loadMc()}catch(e){$("mc_m").textContent="ስህተት: "+e.code}};
 $("mc_l").onclick=async function(e){var id=e.target.getAttribute("data-m");if(id&&confirm("ይሰረዝ?")){try{await deleteDoc(doc(db,"materials",id));loadMc()}catch(x){$("mc_m").textContent="ስህተት: "+x.code}}};
 async function loadMat(){var s=window.CBS;try{var r=await getDocs(query(collection(db,"materials"),where("cls","==",s.gr))),L=r.docs.map(function(d){return d.data()}).sort(function(a,b){return b.at-a.at});
@@ -796,7 +797,7 @@ window.transferXl=async function(){var g=$("m_g").value.trim(),sem=$("m_q").valu
  try{var q=await getDocs(query(collection(db,"marks"),where("cls","==",g),where("sem","==",sem))),by={};
   q.docs.forEach(function(d){var x=d.data(),t=0;for(var k in x.m)t+=x.m[k];(by[x.sid]=by[x.sid]||{})[x.sub]=t});
   var rows=D.s.filter(function(x){return x.gr===g}).map(function(s){var b=by[s.id]||{},tot=0,n=0,a=SUB.map(function(x){var v=b[x[0]];if(v!=null){tot+=v;n++}return v==null?"":v});return{s:s,a:a,tot:tot,avg:n?tot/n:0}}).sort(function(p,q){return q.tot-p.tot});
-  var A=[["No","Name","ID","Sex"].concat(SUB.map(function(x){return x[1]}),["Total","Average","Rank"])];
+  var A=[["No","Name","ID","Sex"].concat(SUB.map(function(x){return snm(g,x[0],x[1])}),["Total","Average","Rank"])];
   rows.forEach(function(r,i){A.push([i+1,r.s.name,r.s.id,r.s.g].concat(r.a,[r.tot,+r2(r.avg),i+1]))});
   var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(A),"Transfer");XLSX.writeFile(wb,"transfer_"+g.replace(/\s/g,"")+"_S"+sem+".xlsx");$("mm").textContent="✓ ተወርዷል"}
  catch(e){$("mm").textContent="ስህተት: "+e.code}};
