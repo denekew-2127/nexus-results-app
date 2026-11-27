@@ -252,9 +252,9 @@ function csSave(){var c=$("cs_c").value;if(!c)return;var ch=[].slice.call($("cs_
  if(!ch.length){$("cs_m").textContent="ቢያንስ አንድ ትምህርት ይምረጡ።";return}
  var T=$("cs_all").checked?Object.keys(clsAll()).filter(function(x){return csKey(x)===csKey(c)}):[c];if(!D.cs)D.cs={};
  if(!D.cn)D.cn={};T.forEach(function(t){if(ch.length===SUB.length)delete D.cs[t];else D.cs[t]=ch.slice();if(Object.keys(nm0).length)D.cn[t]=Object.assign({},nm0);else delete D.cn[t]});
- window.CSV=null;window.CNV=null;persist();draw();if(typeof mlFill==="function")try{mlFill()}catch(e){}
- if(!window.csPush){$("cs_m").textContent="✓ በዚህ ስልክ ተቀመጠ";return}$("cs_m").textContent="ወደ ዳታቤዝ እየተቀመጠ...";
- window.csPush(T).then(function(){$("cs_m").textContent="✓ ለ "+T.length+" ክፍል ("+T.join(", ")+") ዳታቤዝ ላይ ተቀመጠ — ለመምህራንና በተማሪ ውጤት ላይ ይታያል"}).catch(function(e){$("cs_m").textContent="✗ ዳታቤዝ ላይ አልተቀመጠም: "+((e&&e.code)||e)})}
+ window.CSV=null;window.CNV=null;draw();if(typeof mlFill==="function")try{mlFill()}catch(e){}
+ if(!window.csPush){persist();$("cs_m").textContent="✓ በዚህ ስልክ ተቀመጠ";return}$("cs_m").textContent="ወደ ዳታቤዝ እየተቀመጠ...";
+ Promise.race([window.csPush(T),new Promise(function(_,rj){setTimeout(function(){rj({code:"timeout — ኢንተርኔቱ ዘግይቷል፤ ገጹን አድሰው (refresh) ደግመው ይሞክሩ"})},25000)})]).then(function(){$("cs_m").textContent="✓ ለ "+T.length+" ክፍል ("+T.join(", ")+") ዳታቤዝ ላይ ተቀመጠ — ለመምህራንና በተማሪ ውጤት ላይ ይታያል (ደረጃዎች ከበስተጀርባ ይታደሳሉ)";persist()}).catch(function(e){$("cs_m").textContent="✗ ዳታቤዝ ላይ አልተቀመጠም: "+((e&&e.code)||e);persist()})}
 function expXl(){if(typeof XLSX==="undefined"){alert("Excel ላይብረሪ አልተጫነም — ኢንተርኔት ያረጋግጡና ገጹን ያድሱ።");return}
  var cb=D.cb||{},S=D.s.slice().sort(function(a,b){return cmp(a.gr,b.gr)||String(a.name).localeCompare(String(b.name))}),n=0,
   hd=["No","ID","ስም (Name)","ጾታ","ዕድሜ","ክፍል","ቅርንጫፍ","ዞን","ወረዳ","ዓ.ም"].concat(SUB.map(function(x){return x[1]+" ("+x[2]+")"}),["ድምር","አማካይ %"]),rows=[hd];
