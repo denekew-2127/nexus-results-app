@@ -187,7 +187,7 @@ function $(i){return document.getElementById(i)}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function r2(n){return Math.round(n*100)/100}
 function snm(gr,k,def){var cn=(window.CNV!=null?window.CNV:(D&&D.cn))||{},o=cn[String(gr||"").trim()];return(o&&o[k])?o[k]:def}
-function subsOf(gr,base,cs){base=base||SUB;cs=cs||(window.CSV!=null?window.CSV:(D&&D.cs))||{};var l=cs[gr],r=(l&&l.length)?base.filter(function(x){return l.indexOf(x[0])>-1}):base;return r.map(function(x){var n=snm(gr,x[0],x[1]);return n===x[1]?x:[x[0],n,x[2]]})}
+function subsOf(gr,base,cs){base=base||SUB;cs=cs||(window.CSV!=null?window.CSV:(D&&D.cs))||{};var l=cs[gr]||cs[String(gr||"").trim()],r=(l&&l.length)?base.filter(function(x){return l.indexOf(x[0])>-1}):base;return r.map(function(x){var n=snm(gr,x[0],x[1]);return n===x[1]?x:[x[0],n,x[2]]})}
 function calc(s){var t=0,m=0,L=subsOf(s.gr),rows=L.map(function(x){var a=+s.a[x[0]]||0,sc=a/x[2]*100;t+=sc;m+=a;return{n:x[1],a:a,o:x[2],sc:sc}});
  return{rows:rows,total:t,mark:m,avg:L.length?t/L.length:0}}
 function pct(s){var me=calc(s).total,n=D.s.length;if(n<2)return 100;var b=D.s.filter(function(o){return calc(o).total<me}).length;return b/(n-1)*100}
@@ -252,7 +252,9 @@ function csSave(){var c=$("cs_c").value;if(!c)return;var ch=[].slice.call($("cs_
  if(!ch.length){$("cs_m").textContent="ቢያንስ አንድ ትምህርት ይምረጡ።";return}
  var T=$("cs_all").checked?Object.keys(clsAll()).filter(function(x){return csKey(x)===csKey(c)}):[c];if(!D.cs)D.cs={};
  if(!D.cn)D.cn={};T.forEach(function(t){if(ch.length===SUB.length)delete D.cs[t];else D.cs[t]=ch.slice();if(Object.keys(nm0).length)D.cn[t]=Object.assign({},nm0);else delete D.cn[t]});
- window.CSV=null;window.CNV=null;persist();draw();if(typeof mlFill==="function")try{mlFill()}catch(e){}$("cs_m").textContent="✓ ለ "+T.length+" ክፍል ("+T.join(", ")+") ተቀመጠ — ትምህርቶቹና ስሞቹ ለመምህራንና በተማሪ ውጤት ላይ ይታያሉ"}
+ window.CSV=null;window.CNV=null;persist();draw();if(typeof mlFill==="function")try{mlFill()}catch(e){}
+ if(!window.csPush){$("cs_m").textContent="✓ በዚህ ስልክ ተቀመጠ";return}$("cs_m").textContent="ወደ ዳታቤዝ እየተቀመጠ...";
+ window.csPush(T).then(function(){$("cs_m").textContent="✓ ለ "+T.length+" ክፍል ("+T.join(", ")+") ዳታቤዝ ላይ ተቀመጠ — ለመምህራንና በተማሪ ውጤት ላይ ይታያል"}).catch(function(e){$("cs_m").textContent="✗ ዳታቤዝ ላይ አልተቀመጠም: "+((e&&e.code)||e)})}
 function expXl(){if(typeof XLSX==="undefined"){alert("Excel ላይብረሪ አልተጫነም — ኢንተርኔት ያረጋግጡና ገጹን ያድሱ።");return}
  var cb=D.cb||{},S=D.s.slice().sort(function(a,b){return cmp(a.gr,b.gr)||String(a.name).localeCompare(String(b.name))}),n=0,
   hd=["No","ID","ስም (Name)","ጾታ","ዕድሜ","ክፍል","ቅርንጫፍ","ዞን","ወረዳ","ዓ.ም"].concat(SUB.map(function(x){return x[1]+" ("+x[2]+")"}),["ድምር","አማካይ %"]),rows=[hd];
@@ -516,10 +518,14 @@ async function syncAll(){var ops=[],nl={};
  ids.forEach(function(i){if(!D.s.some(function(x){return x.id===i}))ops.push(function(b){b.delete(doc(db,"students",i))})});
  ops.push(function(b){b.set(doc(db,"config","grades"),{gs:D.gs,pm:D.pm,gv:D.gv!==false,rc:D.rc||[],rv:D.rv||{c:true,b:true,s:true,p:true,t:true}})});
  ops.push(function(b){b.set(doc(db,"config","classes"),{list:D.cl||[],map:D.cb||{}})});
- ops.push(function(b){b.set(doc(db,"config","subjects"),{sub:D.sub.map(function(x){return{k:x[0],n:x[1],m:x[2]}}),cs:D.cs||{},cn:D.cn||{}})});
+ ops.push(function(b){b.set(doc(db,"config","subjects"),{sub:D.sub.map(function(x){return{k:x[0],n:x[1],m:x[2]}})},{merge:true})});
  for(var i=0;i<ops.length;i+=400){var b=writeBatch(db);ops.slice(i,i+400).forEach(function(o){o(b)});await b.commit()}
  Object.keys(nl).forEach(function(k){last[k]=nl[k]});ids.forEach(function(i){if(!D.s.some(function(x){return x.id===i}))delete last[i]});
  ids=new Set(D.s.map(function(x){return x.id}))}
+window.csPush=async function(T){var ref=doc(db,"config","subjects"),cur=await getDoc(ref),dt=cur.exists()?cur.data():{},cs=Object.assign({},dt.cs||{}),cn=Object.assign({},dt.cn||{});
+ T.forEach(function(t){if(D.cs[t])cs[t]=D.cs[t];else delete cs[t];if(D.cn&&D.cn[t])cn[t]=D.cn[t];else delete cn[t]});
+ if(cur.exists())await updateDoc(ref,{cs:cs,cn:cn});else await setDoc(ref,{sub:D.sub.map(function(x){return{k:x[0],n:x[1],m:x[2]}}),cs:cs,cn:cn});
+ D.cs=cs;D.cn=cn;try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}};
 window.persist=function(){sortS();try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}
  if(auth.currentUser&&isAdm){clearTimeout(_t);_t=setTimeout(function(){syncAll().catch(function(e){alert("ዳታቤዝ ማስቀመጥ አልተሳካም: "+e.code)})},600)}};
 window.look=async function(){var inp=$("rq"),q=inp.value.trim(),m=$("rm");$("res").innerHTML="";m.style.color="";
