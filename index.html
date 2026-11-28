@@ -46,9 +46,9 @@ body.prp *{visibility:hidden}body.prp #rp,body.prp #rp *{visibility:visible}body
 .qa{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.qa .btn{margin-top:0;padding:8px 12px;font-size:14px}
 #wel{position:fixed;inset:0;z-index:999;background:linear-gradient(160deg,#14213d,#1d4ed8);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}#wel.hide{display:none}
 #ced{position:fixed;inset:0;z-index:998;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px}#ced.hide{display:none}
-#ced .bx{background:var(--cd,#fff);color:var(--tx,#111);border:1px solid var(--bd);border-radius:12px;max-width:420px;width:100%;max-height:85vh;overflow:auto;padding:14px}
+#ced .bx{background:var(--card,#fff);color:var(--tx,#111);border:1px solid var(--bd);border-radius:12px;max-width:420px;width:100%;max-height:85vh;overflow:auto;padding:14px}
 #ced label{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}#ced input{width:auto;margin:0}
-#dvw{position:fixed;inset:0;z-index:998;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:10px}#dvw.hide{display:none}#dvw .bx{background:var(--cd,#fff);color:var(--tx,#111);border:1px solid var(--bd);border-radius:12px;max-width:96vw;max-height:88vh;overflow:auto;padding:14px}#dvw table{font-size:13px}#dvw th,#dvw td{padding:5px 7px;white-space:nowrap}
+#dvw{position:fixed;inset:0;z-index:998;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:10px}#dvw.hide{display:none}#dvw .bx{background:var(--card,#fff);color:var(--tx,#111);border:1px solid var(--bd);border-radius:12px;max-width:96vw;max-height:88vh;overflow:auto;padding:14px}#dvw table{font-size:13px}#dvw th,#dvw td{padding:5px 7px;white-space:nowrap}
 </style><script>
 /* on-screen error banner + offline notice */
 (function(){function bar(id,css,txt,click){function put(){var d=document.getElementById(id);if(!d){d=document.createElement("div");d.id=id;d.style.cssText="position:fixed;left:8px;right:8px;z-index:99999;padding:10px 12px;border-radius:10px;font:13px system-ui;word-break:break-word;box-shadow:0 4px 18px #0006;"+css;document.body.appendChild(d)}d.textContent=txt;if(click)d.onclick=function(){d.remove()}}
