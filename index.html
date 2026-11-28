@@ -551,11 +551,20 @@ window.login=async function(){$("lm").textContent="";
 var STARTED=false;
 async function startApp(){if(STARTED||!auth.currentUser)return;STARTED=true;try{await startApp0()}catch(e){STARTED=false}}
 onAuthStateChanged(auth,function(u){if(u)startApp()});
+/* teachers & homeroom read only their own classes (saves Firestore reads); admin & director read all */
+async function stuLoad(){var all=function(){return getDocs(collection(db,"students"))};
+ if(isAdm||!ME||ME.role==="director")return all();
+ var cl=(ME.cls||[]).map(function(c){return String(c).trim()}).filter(Boolean);if(!cl.length)return all();
+ try{var parts=[];for(var i=0;i<cl.length;i+=30)parts.push(getDocs(query(collection(db,"students"),where("gr","in",cl.slice(i,i+30)))));
+  var rs=await Promise.all(parts),docs=[],seen={};rs.forEach(function(r){r.docs.forEach(function(d){if(!seen[d.id]){seen[d.id]=1;docs.push(d)}})});
+  var got={};docs.forEach(function(d){got[String(d.data().gr||"").trim().toLowerCase()]=1});
+  if(cl.some(function(c){return!got[c.toLowerCase()]}))return all();
+  return{empty:!docs.length,docs:docs}}catch(e){return all()}}
 async function startApp0(){
  isAdm=auth.currentUser.email.toLowerCase()===ADMIN;ME=null;
  if(!isAdm){try{isAdm=(await getDoc(doc(db,"admins",auth.currentUser.uid))).exists()}catch(e){}}
  if(!isAdm){var sd=await getDoc(doc(db,"staff",auth.currentUser.uid));if(!sd.exists()){STARTED=false;await signOut(auth);$("lm").textContent="ይህ መለያ በ Admin አልተመዘገበም።";return}ME=sd.data()}
- try{var ss=await getDocs(collection(db,"students")),cf=await getDoc(doc(db,"config","subjects")),cc=await getDoc(doc(db,"config","classes")),cg=await getDoc(doc(db,"config","grades")),cs=await getDoc(doc(db,"config","sem"));SM=cs.exists()?cs.data():{"1":true,"2":true};
+ try{var ss=await stuLoad(),cf=await getDoc(doc(db,"config","subjects")),cc=await getDoc(doc(db,"config","classes")),cg=await getDoc(doc(db,"config","grades")),cs=await getDoc(doc(db,"config","sem"));SM=cs.exists()?cs.data():{"1":true,"2":true};
   if(ss.empty&&D.s.length&&confirm("ዳታቤዙ ባዶ ነው። በዚህ ስልክ ላይ ያሉ "+D.s.length+" ተማሪዎች ወደ ዳታቤዝ ይጫኑ?")){ids=new Set();await syncAll()}
   else{D={s:ss.docs.map(function(d){return d.data()}),sub:cf.exists()?toSub(cf.data()):null,cl:cc.exists()?cc.data().list:[],cb:cc.exists()?(cc.data().map||{}):{},gs:cg.exists()?cg.data().gs:null,pm:cg.exists()?cg.data().pm:null,gv:cg.exists()?cg.data().gv:null,rc:cg.exists()?(cg.data().rc||[]):[],rv:cg.exists()?(cg.data().rv||null):null,cs:cf.exists()?(cf.data().cs||{}):{},cn:cf.exists()?(cf.data().cn||{}):{},v:2};norm();window.CSV=null;window.CNV=null;ids=new Set(D.s.map(function(x){return x.id}));last={};D.s.forEach(function(s){last[s.id]=JSON.stringify(s)})}
   renderSubs();$("lg").classList.add("hide");$("tp").classList.remove("hide");draw();
