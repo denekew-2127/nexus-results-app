@@ -114,6 +114,7 @@ body.prp *{visibility:hidden}body.prp #rp,body.prp #rp *{visibility:visible}body
     <div id="cs_box" class="tsbox" style="margin:8px 0"></div>
     <label style="display:block;margin:6px 0"><input type="checkbox" id="cs_all" style="width:auto" checked> ለአንድ ደረጃ ክፍሎች ሁሉ ተግብር (ለምሳሌ ሁሉም Grade 1)</label>
     <small style="display:block;margin:-2px 0 6px;opacity:.8">✏️ በቀኝ በኩል ባለው ሳጥን የትምህርቱን ስም ለዚህ ክፍል ብቻ ይቀይሩ (ለምሳሌ General Science → ሳይንስ)። ለአንድ ክፍል ብቻ ከሆነ ከላይ ያለውን «ለአንድ ደረጃ ክፍሎች ሁሉ» ምልክት ያንሱ።</small><button class="btn g" onclick="csSave()">💾 ትምህርቶቹን አስቀምጥ</button> <small id="cs_m"></small></div>
+   <div style="margin:10px 0"><b>🔄 ደረጃዎች (Rank)</b><br><small style="opacity:.8">ዳታቤዝ እንዳይጨናነቅ ደረጃዎች በየማስቀመጡ አይታደሱም። ውጤቶች ከገቡ በኋላ ይህን ይንኩ (ውጤት ሲታተምም ራሱ ይታደሳል)።</small><br><button class="btn g" onclick="rankNow()">🔄 ደረጃዎችን አድስ</button> <small id="rk_m"></small></div>
    <div style="margin:10px 0"><b>📊 ለተማሪ የሚታዩ (አሳይ / ደብቅ)</b>
     <label style="display:block;margin:6px 0"><input type="checkbox" id="rv_c" style="width:auto" onchange="setRv()"> Class Rank (በክፍል ደረጃ)</label>
     <label style="display:block;margin:6px 0"><input type="checkbox" id="rv_b" style="width:auto" onchange="setRv()"> Branch Rank (በቅርንጫፍ ደረጃ)</label>
@@ -508,24 +509,27 @@ var auth=getAuth(app),db=getFirestore(app),ids=new Set(),pct0=window.pct,_t;
 window.pct=function(s){return s.pc!=null?s.pc:pct0(s)};
 var toSub=function(c){return c.sub.map(function(o){return[o.k,o.n,o.m]})};
 var last={};
-async function syncAll(){var ops=[],nl={};
- var g={};D.s.forEach(function(s){(g[s.gr]=g[s.gr]||[]).push(s)});
+var RANKNOW=false,lastCfg={};
+async function syncAll(){var ops=[],nl={},rk=RANKNOW;RANKNOW=false;
+ if(rk){var g={};D.s.forEach(function(s){(g[s.gr]=g[s.gr]||[]).push(s)});
  Object.keys(g).forEach(function(k){var L=g[k].slice().sort(function(a,c){return calc(c).total-calc(a).total});L.forEach(function(s,i){s.rk=i>0&&calc(s).total===calc(L[i-1]).total?L[i-1].rk:i+1;s.cn=L.length})});
  D.s.forEach(function(s){var b=D.cb&&D.cb[s.gr];if(b)s.br=b.name;else delete s.br});
  var rk2=function(L,a,n){L.sort(function(x,y){return calc(y).avg-calc(x).avg});L.forEach(function(s,i){s[a]=i>0&&calc(s).avg===calc(L[i-1]).avg?L[i-1][a]:i+1;s[n]=L.length})};
- rk2(D.s.slice(),"ra","na");var bg={};D.s.forEach(function(s){if(s.br)(bg[s.br]=bg[s.br]||[]).push(s);else{delete s.rb;delete s.nb}});Object.keys(bg).forEach(function(k){rk2(bg[k],"rb","nb")});
- D.s.forEach(function(s){s.pc=pct0(s);var j=JSON.stringify(s);if(last[s.id]!==j){nl[s.id]=j;ops.push(function(b){b.set(doc(db,"students",s.id),s)})}});
+ rk2(D.s.slice(),"ra","na");var bg={};D.s.forEach(function(s){if(s.br)(bg[s.br]=bg[s.br]||[]).push(s);else{delete s.rb;delete s.nb}});Object.keys(bg).forEach(function(k){rk2(bg[k],"rb","nb")})}
+ else D.s.forEach(function(s){var b=D.cb&&D.cb[s.gr];if(b)s.br=b.name;else delete s.br});
+ D.s.forEach(function(s){if(rk)s.pc=pct0(s);var j=JSON.stringify(s);if(last[s.id]!==j){nl[s.id]=j;ops.push(function(b){b.set(doc(db,"students",s.id),s)})}});
  ids.forEach(function(i){if(!D.s.some(function(x){return x.id===i}))ops.push(function(b){b.delete(doc(db,"students",i))})});
- ops.push(function(b){b.set(doc(db,"config","grades"),{gs:D.gs,pm:D.pm,gv:D.gv!==false,rc:D.rc||[],rv:D.rv||{c:true,b:true,s:true,p:true,t:true}})});
- ops.push(function(b){b.set(doc(db,"config","classes"),{list:D.cl||[],map:D.cb||{}})});
- ops.push(function(b){b.set(doc(db,"config","subjects"),{sub:D.sub.map(function(x){return{k:x[0],n:x[1],m:x[2]}})},{merge:true})});
+ var cfg={grades:[{gs:D.gs,pm:D.pm,gv:D.gv!==false,rc:D.rc||[],rv:D.rv||{c:true,b:true,s:true,p:true,t:true}}],classes:[{list:D.cl||[],map:D.cb||{}}],subjects:[{sub:D.sub.map(function(x){return{k:x[0],n:x[1],m:x[2]}})},{merge:true}]},cfgNew={};
+ Object.keys(cfg).forEach(function(k){var j=JSON.stringify(cfg[k][0]);if(lastCfg[k]===j)return;cfgNew[k]=j;ops.push(function(b){cfg[k][1]?b.set(doc(db,"config",k),cfg[k][0],cfg[k][1]):b.set(doc(db,"config",k),cfg[k][0])})});
  for(var i=0;i<ops.length;i+=400){var b=writeBatch(db);ops.slice(i,i+400).forEach(function(o){o(b)});await b.commit()}
- Object.keys(nl).forEach(function(k){last[k]=nl[k]});ids.forEach(function(i){if(!D.s.some(function(x){return x.id===i}))delete last[i]});
+ Object.keys(nl).forEach(function(k){last[k]=nl[k]});Object.keys(cfgNew).forEach(function(k){lastCfg[k]=cfgNew[k]});ids.forEach(function(i){if(!D.s.some(function(x){return x.id===i}))delete last[i]});
  ids=new Set(D.s.map(function(x){return x.id}))}
 window.csPush=async function(T){var ref=doc(db,"config","subjects"),cur=await getDoc(ref),dt=cur.exists()?cur.data():{},cs=Object.assign({},dt.cs||{}),cn=Object.assign({},dt.cn||{});
  T.forEach(function(t){if(D.cs[t])cs[t]=D.cs[t];else delete cs[t];if(D.cn&&D.cn[t])cn[t]=D.cn[t];else delete cn[t]});
  if(cur.exists())await updateDoc(ref,{cs:cs,cn:cn});else await setDoc(ref,{sub:D.sub.map(function(x){return{k:x[0],n:x[1],m:x[2]}}),cs:cs,cn:cn});
  D.cs=cs;D.cn=cn;try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}};
+window.rankNow=async function(){var m=$("rk_m");if(!isAdm)return;clearTimeout(_t);if(m)m.textContent="ደረጃዎች እየታደሱ...";RANKNOW=true;
+ try{await syncAll();draw();if(m)m.textContent="✓ ደረጃዎች ታድሰዋል ("+new Date().toLocaleTimeString()+")"}catch(e){if(m)m.textContent="✗ አልተሳካም: "+((e&&e.code)||e)}};
 window.persist=function(){sortS();try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}
  if(auth.currentUser&&isAdm){clearTimeout(_t);_t=setTimeout(function(){syncAll().catch(function(e){alert("ዳታቤዝ ማስቀመጥ አልተሳካም: "+e.code)})},600)}};
 window.look=async function(){var inp=$("rq"),q=inp.value.trim(),m=$("rm");$("res").innerHTML="";m.style.color="";
@@ -681,7 +685,7 @@ window.pubCl=async function(){var g=$("m_g").value.trim(),sem=$("m_q").value;if(
  try{var q=await getDocs(query(collection(db,"marks"),where("cls","==",g),where("sem","==",sem))),n=0;
   q.docs.forEach(function(d){var x=d.data(),s=D.s.filter(function(y){return y.id===x.sid})[0],sx=SUB.filter(function(y){return y[0]===x.sub})[0];if(!s||!sx)return;
    var t=0;for(var k in x.m)t+=x.m[k];s.ml=s.ml||{};s.ml[x.sub+"_"+sem]=x.m;s.a[x.sub]=Math.round(semAvgPct(s,x.sub,sem,x.m)/100*sx[2]);n++});
-  persist();draw();$("mm").textContent="✓ "+n+" ውጤት ታትሟል — ተማሪዎች ማየት ይችላሉ"}catch(e){$("mm").textContent="ስህተት: "+e.code}};
+  RANKNOW=true;persist();draw();$("mm").textContent="✓ "+n+" ውጤት ታትሟል — ተማሪዎች ማየት ይችላሉ (ደረጃዎችም ይታደሳሉ)"}catch(e){$("mm").textContent="ስህተት: "+e.code}};
 
 var rd0=rdAd;rdAd=function(){rd0();window.BRL=BR;rdCl();$("sm1").checked=SM["1"]!==false;$("sm2").checked=SM["2"]!==false;setDoc(doc(db,"config","directory"),{t:ST.map(function(x){return{id:x.id,n:x.name,s:x.subjects||""}})}).catch(function(){});var me=auth.currentUser.uid;
  $("al").innerHTML='<tr><td>'+esc(ADMIN)+'<br><small>ዋና Admin</small></td><td></td></tr>'+AD.map(function(a){return'<tr><td>'+esc(a.name)+'<br><small>'+esc(a.email)+'</small></td><td>'+(a.id===me?'(እርስዎ)':'<button class="btn r" style="margin:0;padding:4px 8px" data-a="'+a.id+'">አስወግድ</button>')+'</td></tr>'}).join("")};
