@@ -916,42 +916,54 @@ async function dvRemind(list){var by={},skipped=0,now=Date.now();
  alert(ok?("✓ "+ok+" መልዕክት ተልኳል"+(ok<ids.length?" — "+(ids.length-ok)+" አልተላከም":"")):(fail==="permission-denied"?"መልዕክት መላክ አልተፈቀደም። Admin የ Firebase Rules ን ማዘመን አለበት።":"መልዕክት አልተላከም: "+fail))}
 window.dvRemindAll=function(){var rows=$("dv_b")._rows||[];dvRemind(rows.filter(function(r){return r.tot&&r.n<r.tot&&r.T.length}))};
 $("dv_b").addEventListener("click",function(e){var v=e.target.getAttribute&&e.target.getAttribute("data-v"),r=e.target.getAttribute&&e.target.getAttribute("data-r"),rows=$("dv_b")._rows||[];if(v!=null&&rows[v])dvView(rows[v]);else if(r!=null&&rows[r])dvRemind([rows[r]])});
-/* ===== Transfer sheet workflow: teacher -> director -> homeroom -> director ===== */
-var TS=[],TSS=null,TSH=[],TSDSEM=null;
+/* ===== Transfer sheet workflow: teacher -> director -> homeroom -> director (quarter 35 or semester 100) ===== */
+var TS=[],TSS=null,TSH=[],TSDSEM=null,TSDK=null,TSOPEN={};
+var TSK={q:{lab:"ሩብ (35)",max:35},s:{lab:"ሴሚስተር (100)",max:100}};
 function tsId(){return Array.prototype.slice.call(arguments).join("_").replace(/[\/\s]+/g,"-")}
 function tsSem(v){return v==="1"?"I":"II"}
+function tsKL(k){return(TSK[k]||TSK.s).lab}
 function tsErr(e){return(e&&e.code)==="permission-denied"?"አልተፈቀደም — Admin በ Firebase Rules ላይ «transfers» መጨመር አለበት።":"ስህተት: "+((e&&e.code)||e)}
-function tsSubTotal(s,sub,sem){var m=s.ml&&s.ml[sub+"_"+sem];if(!m)return null;var t=0,n=0;for(var k in m){if(m[k]!==""&&m[k]!=null){t+=+m[k]||0;n++}}return n?Math.round(t*10)/10:null}
 function tsSubName(c,k){return snm(c,k,(SUB.filter(function(x){return x[0]===k})[0]||[k,k])[1])}
+function r1(x){return Math.round(x*10)/10}
+/* one student's transfer values for a subject: quarter = WS1+Test1+Mid (35); semester = sub total (70) + final (30) */
+function tsVal(s,sub,sem,k){var m=s.ml&&s.ml[sub+"_"+sem];if(!m)return null;var has=function(x){return m[x]!==""&&m[x]!=null},v=function(x){return has(x)?+m[x]||0:0};
+ if(k==="q"){if(!["w1","t1","mi"].some(has))return null;return{w1:has("w1")?v("w1"):null,t1:has("t1")?v("t1"):null,mi:has("mi")?v("mi"):null,t:r1(v("w1")+v("t1")+v("mi"))}}
+ var ks=MC.map(function(c){return c[0]});if(!ks.some(has)&&!has("fe"))return null;var st=0;ks.forEach(function(x){st+=v(x)});return{st:r1(st),fe:has("fe")?v("fe"):null,t:r1(st+v("fe"))}}
 async function tsStaff(){if(TSS)return TSS;if(DVS&&DVS.length)return TSS=DVS;try{var r=await getDocs(collection(db,"staff"));TSS=r.docs.map(function(d){return Object.assign({id:d.id},d.data())})}catch(e){TSS=[]}return TSS}
 function tsModal(h){var w=$("dvw");w.innerHTML='<div class="bx">'+h+'<div style="margin-top:10px"><button class="btn g" id="tsw_x">ዝጋ</button></div></div>';w.classList.remove("hide");$("tsw_x").onclick=function(){w.classList.add("hide")}}
+function tsSubHtml(d){var q=d.k==="q",n=function(x){return x==null?"–":x},h='<h2 style="margin-top:0">'+esc(d.cls)+' — '+esc(d.subName)+'</h2><small>Transfer: '+tsKL(d.k)+' · Sem '+tsSem(d.sem)+' · '+esc(d.byName||"")+'</small>';
+ if(d.miss)h+='<div class="msg" style="color:#f5b301">⚠ '+d.miss+' ተማሪ ውጤት አልተሞላም</div>';
+ h+='<div class="tw"><table><tr><th>#</th><th>Name</th><th>Sex</th>'+(q?'<th>W.Sh 1<br>(5)</th><th>Test 1<br>(10)</th><th>Mid<br>(20)</th><th>Total<br>(35)</th>':'<th>Sub total<br>(70)</th><th>Final<br>(30)</th><th>Total<br>(100)</th>')+'</tr>';
+ (d.rows||[]).forEach(function(r,i){var x=r.x;h+='<tr><td>'+(i+1)+'</td><td>'+esc(r.n)+'</td><td>'+esc(r.g||"")+'</td>'+(!x?'<td colspan="'+(q?4:3)+'">–</td>':q?'<td>'+n(x.w1)+'</td><td>'+n(x.t1)+'</td><td>'+n(x.mi)+'</td><td><b>'+x.t+'</b></td>':'<td>'+x.st+'</td><td>'+n(x.fe)+'</td><td><b>'+x.t+'</b></td>')+'</tr>'});
+ return h+'</table></div>'}
 
-/* --- teacher: confirm & send one class/subject/semester to the director --- */
+/* --- teacher: choose quarter or semester transfer and send it to the director --- */
 async function tsTeacher(){var b=$("ts_t");if(!b)return;var on=!isAdm&&ME&&ME.role!=="director";b.classList.toggle("hide",!on);if(!on)return;
  var L=[];try{var r=await getDocs(query(collection(db,"transfers"),where("by","==",auth.currentUser.uid)));L=r.docs.map(function(d){return d.data()}).filter(function(x){return x.type==="sub"}).sort(function(a,c){return c.at-a.at})}catch(e){}
  var st={sent:"⏳ ዳይሬክተር ይጠብቃል",ok:"✓ ተረጋግጧል",back:"↩ ተመልሷል — አስተካክለው እንደገና ይላኩ"};
- b.innerHTML='<button class="btn" onclick="tsSubmit()">📤 Transfer sheet ወደ ዳይሬክተር ላክ</button><small style="display:block;opacity:.8">ከላይ የተመረጠውን ክፍል፣ ትምህርትና ሴሚስተር ውጤት አረጋግጠው ይላኩ።</small>'+
-  (L.length?'<div style="margin-top:6px"><b>የላኳቸው</b>'+L.map(function(x){return'<div style="border-top:1px solid var(--bd);padding:6px 0"><b>'+esc(x.cls)+'</b> · '+esc(x.subName)+' · Sem '+tsSem(x.sem)+' — '+(st[x.st]||esc(x.st))+(x.note?'<br><small>📝 '+esc(x.note)+'</small>':'')+'</div>'}).join("")+'</div>':'')}
-window.tsSubmit=async function(){var g=$("m_g").value.trim(),sub=$("m_s").value,sem=$("m_q").value,cg=mcls(g);
+ b.innerHTML='<b>📤 Transfer sheet ወደ ዳይሬክተር ላክ</b><small style="display:block;opacity:.8;margin-bottom:4px">ከላይ የተመረጠውን ክፍል፣ ትምህርትና ሴሚስተር — የተቀመጠው ውጤት ይላካል (ሙሉ ማርክሊስት አይደለም)።</small><button class="btn" style="margin:0 6px 6px 0" onclick="tsSubmit(\'q\')">📤 ሩብ (35) ላክ</button><button class="btn" style="margin:0 0 6px" onclick="tsSubmit(\'s\')">📤 ሴሚስተር (100) ላክ</button>'+
+  (L.length?'<div style="margin-top:6px"><b>የላኳቸው</b>'+L.map(function(x){return'<div style="border-top:1px solid var(--bd);padding:6px 0"><b>'+esc(x.cls)+'</b> · '+esc(x.subName)+' · '+tsKL(x.k)+' · Sem '+tsSem(x.sem)+' — '+(st[x.st]||esc(x.st))+(x.note?'<br><small>📝 '+esc(x.note)+'</small>':'')+'</div>'}).join("")+'</div>':'')}
+window.tsSubmit=async function(k){var g=$("m_g").value.trim(),sub=$("m_s").value,sem=$("m_q").value,cg=mcls(g);
  if(!cg||(ME.sub||[]).indexOf(sub)<0){alert("ይህ ክፍል ወይም ትምህርት አልተመደበልዎትም።");return}g=cg;
- var L=D.s.filter(function(s){return s.gr===g}),miss=L.filter(function(s){return tsSubTotal(s,sub,sem)==null}).length;
+ var L=D.s.filter(function(s){return s.gr===g}).sort(function(a,b){return String(a.name||"").localeCompare(String(b.name||""),undefined,{sensitivity:"base"})});
  if(!L.length){alert("በዚህ ክፍል ተማሪ የለም።");return}
- if(!confirm((miss?"⚠ "+miss+" ተማሪ ውጤት አልተሞላም።\n\n":"")+g+" — "+tsSubName(g,sub)+" (Sem "+tsSem(sem)+")\nውጤቱን አረጋግጠው ወደ ዳይሬክተር ይላኩ?"))return;
- try{await setDoc(doc(db,"transfers",tsId("S",g,sub,sem)),{type:"sub",cls:g,sub:sub,subName:tsSubName(g,sub),sem:sem,by:auth.currentUser.uid,byName:ME.name||"",n:L.length,miss:miss,at:Date.now(),st:"sent",note:""});alert("✓ ወደ ዳይሬክተር ተልኳል");tsTeacher()}catch(e){alert(tsErr(e))}};
+ var rows=L.map(function(s){return{i:s.id,n:s.name||"",g:s.g||"",x:tsVal(s,sub,sem,k)}}),miss=rows.filter(function(r){return!r.x}).length;
+ if(!confirm((miss?"⚠ "+miss+" ተማሪ ውጤት አልተሞላም።\n\n":"")+"Transfer: "+tsKL(k)+"\n"+g+" — "+tsSubName(g,sub)+" (Sem "+tsSem(sem)+")\n\nየተቀመጠው ውጤት ይላካል (ያልተቀመጠ ለውጥ ካለ መጀመሪያ ያስቀምጡ)። ወደ ዳይሬክተር ይላክ?"))return;
+ try{await setDoc(doc(db,"transfers",tsId("S",g,sub,sem,k)),{type:"sub",k:k,cls:g,sub:sub,subName:tsSubName(g,sub),sem:sem,by:auth.currentUser.uid,byName:ME.name||"",n:L.length,miss:miss,rows:rows,at:Date.now(),st:"sent",note:""});alert("✓ ወደ ዳይሬክተር ተልኳል");tsTeacher()}catch(e){alert(tsErr(e))}};
 
 /* --- director (and admin): approve / return, then send a class to its homeroom teacher --- */
 function tsDirOn(){return isAdm||(ME&&ME.role==="director")}
 async function tsDir(){var c=$("tsd");if(!c)return;var on=tsDirOn();c.classList.toggle("hide",!on);if(!on)return;
  try{var r=await getDocs(collection(db,"transfers"));TS=r.docs.map(function(d){return Object.assign({id:d.id},d.data())})}catch(e){$("tsd_b").innerHTML='<div class="msg">'+esc(tsErr(e))+'</div>';return}
  await tsStaff();tsDirDraw()}
-var TSOPEN={};
-function tsDirDraw(){var b=$("tsd_b");if(!b)return;[].slice.call(b.querySelectorAll("details[data-c]")).forEach(function(x){TSOPEN[x.getAttribute("data-c")]=x.open});var sem=TSDSEM||"1",cls=(isAdm?Object.keys(clsAll()):dvClasses()).sort(cmp),HR=(TSS||[]).filter(function(t){return t.role==="homeroom"}),h='';
- h+='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><select id="tsd_sem" style="width:auto"><option value="1"'+(sem==="1"?" selected":"")+'>Semester I</option><option value="2"'+(sem==="2"?" selected":"")+'>Semester II</option></select><button class="btn g" style="margin:0" id="tsd_rf">🔄 አድስ</button></div>';
- var stl={sent:"⏳ ይጠብቃል",ok:"✓ ተረጋግጧል",back:"↩ ተመልሷል"};
- cls.forEach(function(c){var subs=subsOf(c),S=subs.map(function(x){return{x:x,d:TS.filter(function(t){return t.type==="sub"&&t.cls===c&&t.sem===sem&&t.sub===x[0]})[0]}}),
+function tsDirDraw(){var b=$("tsd_b");if(!b)return;[].slice.call(b.querySelectorAll("details[data-c]")).forEach(function(x){TSOPEN[x.getAttribute("data-c")]=x.open});
+ var sem=TSDSEM||"1",k=TSDK||"q",cls=(isAdm?Object.keys(clsAll()):dvClasses()).sort(cmp),HR=(TSS||[]).filter(function(t){return t.role==="homeroom"}),h='';
+ h+='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><select id="tsd_k" style="width:auto"><option value="q"'+(k==="q"?" selected":"")+'>ሩብ (35)</option><option value="s"'+(k==="s"?" selected":"")+'>ሴሚስተር (100)</option></select><select id="tsd_sem" style="width:auto"><option value="1"'+(sem==="1"?" selected":"")+'>Semester I</option><option value="2"'+(sem==="2"?" selected":"")+'>Semester II</option></select><button class="btn g" style="margin:0" id="tsd_rf">🔄 አድስ</button></div>';
+ var stl={sent:"⏳ ይጠብቃል",ok:"✓ ተረጋግጧል",back:"↩ ተመልሷል"},same=function(t){return t.cls===c0&&t.sem===sem&&(t.k||"s")===k},c0;
+ cls.forEach(function(c){c0=c;var subs=subsOf(c),S=subs.map(function(x){return{x:x,d:TS.filter(function(t){return t.type==="sub"&&same(t)&&t.sub===x[0]})[0]}}),
    okN=S.filter(function(o){return o.d&&o.d.st==="ok"}).length,sentN=S.filter(function(o){return o.d}).length,pend=S.filter(function(o){return o.d&&o.d.st==="sent"}).length,
-   H=TS.filter(function(t){return t.type==="hr"&&t.cls===c&&t.sem===sem})[0];
-  h+='<details data-c="'+esc(c)+'" style="border:1px solid var(--bd);border-radius:10px;padding:8px 10px;margin:6px 0"'+((c in TSOPEN?TSOPEN[c]:(pend||(H&&H.st==="done")))?' open':'')+'><summary><b>'+esc(c)+'</b> — ተልከዋል '+sentN+'/'+subs.length+' · ተረጋግጠዋል '+okN+(pend?' · <b style="color:#f5b301">'+pend+' አዲስ</b>':'')+(H?(H.st==="done"?' · ✅ Homeroom ሰርቶ መልሷል':' · 📨 ለ '+esc(H.toName||"")+' ተልኳል'):'')+'</summary>';
+   H=TS.filter(function(t){return t.type==="hr"&&same(t)})[0],key=c+"|"+k+"|"+sem;
+  h+='<details data-c="'+esc(key)+'" style="border:1px solid var(--bd);border-radius:10px;padding:8px 10px;margin:6px 0"'+((key in TSOPEN?TSOPEN[key]:(pend||(H&&H.st==="done")))?' open':'')+'><summary><b>'+esc(c)+'</b> — ተልከዋል '+sentN+'/'+subs.length+' · ተረጋግጠዋል '+okN+(pend?' · <b style="color:#f5b301">'+pend+' አዲስ</b>':'')+(H?(H.st==="done"?' · ✅ Homeroom ሰርቶ መልሷል':' · 📨 ለ '+esc(H.toName||"")+' ተልኳል'):'')+'</summary>';
   S.forEach(function(o){var d=o.d;h+='<div style="border-top:1px solid var(--bd);padding:6px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between"><span><b>'+esc(o.x[1])+'</b><br><small>'+(d?esc(d.byName||"")+' · '+(stl[d.st]||"")+(d.miss?' · ⚠ '+d.miss+' ያልተሞላ':''):'— ገና አልተላከም')+'</small></span><span>'+
    (d?'<button class="btn g" style="margin:0 4px 0 0;padding:4px 8px" data-tv="'+esc(d.id)+'">👁</button>'+(d.st!=="ok"?'<button class="btn" style="margin:0 4px 0 0;padding:4px 8px" data-tok="'+esc(d.id)+'">✓ አረጋግጥ</button>':'')+(d.st!=="back"?'<button class="btn r" style="margin:0;padding:4px 8px" data-tbk="'+esc(d.id)+'">↩ መልስ</button>':''):'')+'</span></div>'});
   var opts=HR.slice().sort(function(a,z){return((z.cls||[]).indexOf(c)>-1)-((a.cls||[]).indexOf(c)>-1)||String(a.name).localeCompare(String(z.name))}).map(function(t){return'<option value="'+esc(t.id)+'"'+(H&&H.to===t.id?' selected':'')+'>'+esc(t.name||t.email||"")+((t.cls||[]).indexOf(c)>-1?' ★':'')+'</option>'}).join("");
@@ -960,53 +972,53 @@ function tsDirDraw(){var b=$("tsd_b");if(!b)return;[].slice.call(b.querySelector
    (H&&H.st==="done"?'<button class="btn g" style="margin:6px 6px 0 0" data-hv="'+esc(H.id)+'">👁 Transfer sheet</button><button class="btn g" style="margin:6px 0 0" data-hx="'+esc(H.id)+'">⬇ Excel</button>':'')+'</div></details>'});
  if(!cls.length)h+='<div class="msg">ክፍል የለም።</div>';b.innerHTML=h}
 function tsFind(id){return TS.filter(function(t){return t.id===id})[0]}
-$("tsd_b").addEventListener("change",function(e){if(e.target.id==="tsd_sem"){TSDSEM=e.target.value;tsDirDraw()}});
-$("tsd_b").addEventListener("click",async function(e){var t=e.target,a=function(k){return t.getAttribute&&t.getAttribute(k)},d;
+$("tsd_b").addEventListener("change",function(e){if(e.target.id==="tsd_sem"){TSDSEM=e.target.value;tsDirDraw()}else if(e.target.id==="tsd_k"){TSDK=e.target.value;tsDirDraw()}});
+$("tsd_b").addEventListener("click",async function(e){var t=e.target,a=function(x){return t.getAttribute&&t.getAttribute(x)},d;
  if(t.id==="tsd_rf"){TSS=null;tsDir();return}
- if(a("data-tv")!=null&&(d=tsFind(a("data-tv")))){var o=DVSEM;DVSEM=d.sem;dvView({c:d.cls,sc:d.sub,sn:d.subName});DVSEM=o;return}
+ if(a("data-tv")!=null&&(d=tsFind(a("data-tv")))){tsModal(tsSubHtml(d));return}
  if(a("data-tok")!=null&&(d=tsFind(a("data-tok")))){try{await updateDoc(doc(db,"transfers",d.id),{st:"ok",note:"",okBy:auth.currentUser.uid,okAt:Date.now()});d.st="ok";d.note="";tsDirDraw()}catch(x){alert(tsErr(x))}return}
  if(a("data-tbk")!=null&&(d=tsFind(a("data-tbk")))){var n=prompt("ለመምህሩ ምክንያት ይጻፉ (ምን መስተካከል አለበት?):","");if(n===null)return;
   try{await updateDoc(doc(db,"transfers",d.id),{st:"back",note:n.trim().slice(0,300)});d.st="back";d.note=n;tsDirDraw();
-   addDoc(collection(db,"inbox"),{from:auth.currentUser.uid,to:d.by,toName:d.byName||"",text:("↩ Transfer sheet ተመልሷል — "+d.cls+" · "+d.subName+" (Sem "+tsSem(d.sem)+")"+(n.trim()?": "+n.trim():"")+"። አስተካክለው እንደገና ይላኩ።").slice(0,480),at:Date.now()}).catch(function(){})}catch(x){alert(tsErr(x))}return}
+   addDoc(collection(db,"inbox"),{from:auth.currentUser.uid,to:d.by,toName:d.byName||"",text:("↩ Transfer sheet ተመልሷል — "+d.cls+" · "+d.subName+" · "+tsKL(d.k)+" (Sem "+tsSem(d.sem)+")"+(n.trim()?": "+n.trim():"")+"። አስተካክለው እንደገና ይላኩ።").slice(0,480),at:Date.now()}).catch(function(){})}catch(x){alert(tsErr(x))}return}
  if(a("data-hsend")!=null){var c=a("data-hsend"),sel=[].slice.call($("tsd_b").querySelectorAll("select[data-hs]")).filter(function(s){return s.getAttribute("data-hs")===c})[0],to=sel&&sel.value,tt=(TSS||[]).filter(function(x){return x.id===to})[0];
-  if(!tt){alert("Homeroom መምህር ይምረጡ።");return}var sem=TSDSEM||"1",subs=subsOf(c).filter(function(x){return TS.some(function(q){return q.type==="sub"&&q.cls===c&&q.sem===sem&&q.sub===x[0]&&q.st==="ok"})}).map(function(x){return{k:x[0],n:x[1]}}),
-   all=subsOf(c).length,id=tsId("H",c,sem),old=tsFind(id);
-  if(!confirm(c+" (Sem "+tsSem(sem)+")\n"+subs.length+"/"+all+" የተረጋገጡ ትምህርቶች ለ «"+(tt.name||"")+"» ይላኩ?"+(subs.length<all?"\n\n⚠ "+(all-subs.length)+" ትምህርት ገና አልተረጋገጠም።":"")+(old&&old.st==="done"?"\n\n⚠ ቀደም ብሎ የተሰራው transfer sheet ይሰረዝና እንደገና መሰራት አለበት።":"")))return;
-  var H={type:"hr",cls:c,sem:sem,to:tt.id,toName:tt.name||"",subs:subs,from:auth.currentUser.uid,fromName:isAdm?"Admin":(ME.name||""),at:Date.now(),st:"sent",rows:null};
+  if(!tt){alert("Homeroom መምህር ይምረጡ።");return}var sem=TSDSEM||"1",k=TSDK||"q",
+   OK=subsOf(c).map(function(x){return TS.filter(function(q){return q.type==="sub"&&q.cls===c&&q.sem===sem&&(q.k||"s")===k&&q.sub===x[0]&&q.st==="ok"})[0]}).filter(Boolean),
+   all=subsOf(c).length,id=tsId("H",c,sem,k),old=tsFind(id);
+  if(!confirm(c+" — "+tsKL(k)+" (Sem "+tsSem(sem)+")\n"+OK.length+"/"+all+" የተረጋገጡ ትምህርቶች ለ «"+(tt.name||"")+"» ይላኩ?"+(OK.length<all?"\n\n⚠ "+(all-OK.length)+" ትምህርት ገና አልተረጋገጠም።":"")+(old&&old.st==="done"?"\n\n⚠ ቀደም ብሎ የተሰራው transfer sheet ይሰረዝና እንደገና መሰራት አለበት።":"")))return;
+  var stu={},vals={};OK.forEach(function(q){vals[q.sub]={};(q.rows||[]).forEach(function(r){if(!stu[r.i])stu[r.i]={i:r.i,n:r.n,g:r.g};if(r.x)vals[q.sub][r.i]=r.x.t})});
+  var H={type:"hr",k:k,cls:c,sem:sem,to:tt.id,toName:tt.name||"",subs:OK.map(function(q){return{k:q.sub,n:q.subName}}),stu:Object.keys(stu).map(function(i){return stu[i]}),vals:vals,from:auth.currentUser.uid,fromName:isAdm?"Admin":(ME.name||""),at:Date.now(),st:"sent",rows:null};
   try{await setDoc(doc(db,"transfers",id),H);H.id=id;TS=TS.filter(function(x){return x.id!==id}).concat([H]);tsDirDraw();
-   addDoc(collection(db,"inbox"),{from:auth.currentUser.uid,to:tt.id,toName:tt.name||"",text:("📦 የ"+c+" (Sem "+tsSem(sem)+") transfer sheet ተልኮልዎታል — "+subs.length+" ትምህርት። «Transfer sheet (Homeroom)» ክፍል ላይ ይስሩና ይመልሱ።").slice(0,480),at:Date.now()}).catch(function(){});alert("✓ ተልኳል")}catch(x){alert(tsErr(x))}return}
+   addDoc(collection(db,"inbox"),{from:auth.currentUser.uid,to:tt.id,toName:tt.name||"",text:("📦 የ"+c+" "+tsKL(k)+" (Sem "+tsSem(sem)+") transfer sheet ተልኮልዎታል — "+OK.length+" ትምህርት። «Transfer sheet (Homeroom)» ክፍል ላይ ይስሩና ይመልሱ።").slice(0,480),at:Date.now()}).catch(function(){});alert("✓ ተልኳል")}catch(x){alert(tsErr(x))}return}
  if(a("data-hv")!=null&&(d=tsFind(a("data-hv")))){tsModal(tsSheetHtml(d));return}
  if(a("data-hx")!=null&&(d=tsFind(a("data-hx")))){tsXl(d);return}});
 
-/* --- shared: render / export a finished sheet --- */
-function tsSheetHtml(H){var R=H.rows||[],h='<h2 style="margin-top:0">'+esc(H.cls)+' — Transfer sheet (Sem '+tsSem(H.sem)+')</h2><small>Homeroom: '+esc(H.toName||"")+(H.doneAt?' · '+new Date(H.doneAt).toLocaleString():'')+'</small>';
+/* --- shared: render / export a finished combined sheet --- */
+function tsSheetHtml(H){var R=H.rows||[],mx=(TSK[H.k]||TSK.s).max,h='<h2 style="margin-top:0">'+esc(H.cls)+' — Transfer sheet</h2><small>'+tsKL(H.k)+' · Sem '+tsSem(H.sem)+' · Homeroom: '+esc(H.toName||"")+(H.doneAt?' · '+new Date(H.doneAt).toLocaleString():'')+'</small>';
  var mi=0;R.forEach(function(r){r.v.forEach(function(v){if(v==null)mi++})});if(mi)h+='<div class="msg" style="color:#f5b301">⚠ '+mi+' ያልተሞላ ውጤት አለ (–)</div>';
- h+='<div class="tw"><table><tr><th>#</th><th>Name</th><th>Sex</th>'+H.subs.map(function(s){return'<th>'+esc(s.n)+'</th>'}).join("")+'<th>Total</th><th>Average</th><th>Rank</th></tr>';
+ h+='<div class="tw"><table><tr><th>#</th><th>Name</th><th>Sex</th>'+H.subs.map(function(s){return'<th>'+esc(s.n)+'<br>('+mx+')</th>'}).join("")+'<th>Total</th><th>Average</th><th>Rank</th></tr>';
  R.forEach(function(r,i){h+='<tr><td>'+(i+1)+'</td><td>'+esc(r.n)+'</td><td>'+esc(r.g||"")+'</td>'+r.v.map(function(v){return'<td>'+(v==null?"–":v)+'</td>'}).join("")+'<td><b>'+r.t+'</b></td><td>'+r.a+'</td><td><b>'+(r.r||"–")+'</b></td></tr>'});
  return h+'</table></div>'}
 function tsXl(H){if(typeof XLSX==="undefined"){alert("Excel ላይብረሪ አልተጫነም — ኢንተርኔት ያረጋግጡና ገጹን ያድሱ።");return}
- var A=[[H.cls+" — Transfer sheet (Semester "+tsSem(H.sem)+")"],["Homeroom: "+(H.toName||"")],[],["No","Name","ID","Sex"].concat(H.subs.map(function(s){return s.n}),["Total","Average","Rank"])];
+ var mx=(TSK[H.k]||TSK.s).max,A=[[H.cls+" — Transfer sheet: "+(H.k==="q"?"Quarter (35)":"Semester "+tsSem(H.sem)+" (100)")+" — Semester "+tsSem(H.sem)],["Homeroom: "+(H.toName||"")],[],["No","Name","ID","Sex"].concat(H.subs.map(function(s){return s.n+" ("+mx+")"}),["Total","Average","Rank"])];
  (H.rows||[]).forEach(function(r,i){A.push([i+1,r.n,r.i,r.g||""].concat(r.v.map(function(v){return v==null?"":v}),[r.t,r.a,r.r||""]))});
- var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(A),"Transfer");XLSX.writeFile(wb,"transfer_"+String(H.cls).replace(/[^\w]+/g,"")+"_S"+H.sem+".xlsx")}
-function tsCompute(H,L){var rows=L.slice().sort(function(a,b){return String(a.name||"").localeCompare(String(b.name||""),undefined,{sensitivity:"base"})}).map(function(s){var v=H.subs.map(function(x){return tsSubTotal(s,x.k,H.sem)}),t=0,n=0;v.forEach(function(x){if(x!=null){t+=x;n++}});
-  return{n:s.name||"",i:s.id||"",g:s.g||"",v:v,t:Math.round(t*10)/10,a:n?Math.round(t/n*100)/100:0,has:n>0}});
+ var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(A),"Transfer");XLSX.writeFile(wb,"transfer_"+String(H.cls).replace(/[^\w]+/g,"")+"_"+(H.k==="q"?"Q":"S")+H.sem+".xlsx")}
+function tsCompute(H){var vals=H.vals||{},rows=(H.stu||[]).slice().sort(function(a,b){return String(a.n||"").localeCompare(String(b.n||""),undefined,{sensitivity:"base"})}).map(function(s){var v=H.subs.map(function(x){var z=(vals[x.k]||{})[s.i];return z==null?null:z}),t=0,n=0;v.forEach(function(x){if(x!=null){t+=x;n++}});
+  return{n:s.n||"",i:s.i||"",g:s.g||"",v:v,t:r1(t),a:n?Math.round(t/n*100)/100:0,has:n>0}});
  var rk=rows.filter(function(r){return r.has}).sort(function(p,q){return q.t-p.t});rk.forEach(function(r,i){r.r=i>0&&r.t===rk[i-1].t?rk[i-1].r:i+1});
  rows.forEach(function(r){delete r.has;if(!r.r)r.r=null});return rows}
 
 /* --- homeroom: build the combined sheet (all subjects + rank) and return it to the director --- */
 async function tsHr(){var c=$("tsh");if(!c)return;var on=!isAdm&&ME&&ME.role==="homeroom";c.classList.toggle("hide",!on);if(!on)return;
  try{var r=await getDocs(query(collection(db,"transfers"),where("to","==",auth.currentUser.uid)));TSH=r.docs.map(function(d){return Object.assign({id:d.id},d.data())}).filter(function(x){return x.type==="hr"}).sort(function(a,z){return z.at-a.at})}catch(e){$("tsh_b").innerHTML='<div class="msg">'+esc(tsErr(e))+'</div>';return}
- $("tsh_b").innerHTML=TSH.length?TSH.map(function(x,i){return'<div style="border:1px solid var(--bd);border-radius:10px;padding:10px;margin:6px 0"><b>'+esc(x.cls)+'</b> · Sem '+tsSem(x.sem)+'<br><small>ከ '+esc(x.fromName||"ዳይሬክተር")+' · '+x.subs.length+' ትምህርት: '+esc(x.subs.map(function(s){return s.n}).join(", "))+'</small><br><small>'+(x.st==="done"?'✅ ተሰርቶ ለዳይሬክተር ተልኳል':'⏳ ይጠብቃል')+'</small><div style="margin-top:6px"><button class="btn" style="margin:0" data-hb="'+i+'">🧮 Transfer sheet ስራ'+(x.st==="done"?' (እንደገና)':'')+'</button></div></div>'}).join(""):'<div class="msg">ከዳይሬክተር የተላከ transfer sheet የለም።</div>'}
+ $("tsh_b").innerHTML=TSH.length?TSH.map(function(x,i){return'<div style="border:1px solid var(--bd);border-radius:10px;padding:10px;margin:6px 0"><b>'+esc(x.cls)+'</b> · '+tsKL(x.k)+' · Sem '+tsSem(x.sem)+'<br><small>ከ '+esc(x.fromName||"ዳይሬክተር")+' · '+x.subs.length+' ትምህርት: '+esc(x.subs.map(function(s){return s.n}).join(", "))+'</small><br><small>'+(x.st==="done"?'✅ ተሰርቶ ለዳይሬክተር ተልኳል':'⏳ ይጠብቃል')+'</small><div style="margin-top:6px"><button class="btn" style="margin:0" data-hb="'+i+'">🧮 Transfer sheet ስራ'+(x.st==="done"?' (እንደገና)':'')+'</button></div></div>'}).join(""):'<div class="msg">ከዳይሬክተር የተላከ transfer sheet የለም።</div>'}
 $("tsh_b").addEventListener("click",async function(e){var i=e.target.getAttribute&&e.target.getAttribute("data-hb"),H=i!=null&&TSH[i];if(!H)return;
- var L=D.s.filter(function(s){return s.gr===H.cls});
- if(!L.length){try{var q=await getDocs(query(collection(db,"students"),where("gr","==",H.cls)));L=q.docs.map(function(d){return d.data()})}catch(x){alert(tsErr(x));return}}
- if(!L.length){alert("በዚህ ክፍል ተማሪ አልተገኘም።");return}
- var S=Object.assign({},H,{rows:tsCompute(H,L),doneAt:Date.now()});
+ if(!(H.stu||[]).length){alert("በዚህ transfer sheet ውስጥ ተማሪ የለም።");return}
+ var S=Object.assign({},H,{rows:tsCompute(H),doneAt:Date.now()});
  tsModal(tsSheetHtml(S)+'<div style="margin-top:10px"><button class="btn g" id="tsh_x">⬇ Excel</button> <button class="btn" id="tsh_s">📤 ወደ ዳይሬክተር ላክ</button> <small id="tsh_m"></small></div>');
  $("tsh_x").onclick=function(){tsXl(S)};
  $("tsh_s").onclick=async function(){if(!confirm("Transfer sheet ን ወደ ዳይሬክተር ይላኩ?"))return;$("tsh_m").textContent="እየተላከ...";
   try{await updateDoc(doc(db,"transfers",H.id),{rows:S.rows,st:"done",doneAt:S.doneAt,doneBy:auth.currentUser.uid});H.st="done";H.rows=S.rows;$("tsh_m").textContent="✓ ለዳይሬክተር ተልኳል";
-   if(H.from)addDoc(collection(db,"inbox"),{from:auth.currentUser.uid,to:H.from,toName:H.fromName||"",text:("✅ የ"+H.cls+" (Sem "+tsSem(H.sem)+") transfer sheet ተሰርቶ ተልኳል — ከ "+(ME.name||"")).slice(0,480),at:Date.now()}).catch(function(){});tsHr()}catch(x){$("tsh_m").textContent=tsErr(x)}}});
+   if(H.from)addDoc(collection(db,"inbox"),{from:auth.currentUser.uid,to:H.from,toName:H.fromName||"",text:("✅ የ"+H.cls+" "+tsKL(H.k)+" (Sem "+tsSem(H.sem)+") transfer sheet ተሰርቶ ተልኳል — ከ "+(ME.name||"")).slice(0,480),at:Date.now()}).catch(function(){});tsHr()}catch(x){$("tsh_m").textContent=tsErr(x)}}});
 window.tsLoad=function(){tsTeacher();tsDir();tsHr()};
 </script>
 <div id="wel" class="hide"></div>
