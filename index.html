@@ -831,10 +831,6 @@ function parseCls(t){var all=Object.keys(clsAll()),out=[],add=function(c){if(out
   var q=all.filter(function(c){return c.toLowerCase()===x.toLowerCase()})[0];add(q||x)});return out}
 var rd4=rdAd;rdAd=function(){rd4();var bn=function(id){return(BR.filter(function(b){return b.id===id})[0]||{}).name||"-"};
  $("tl").innerHTML=ST.map(function(t){return'<tr><td>'+esc(t.name)+'<br><small>'+esc(t.email)+'</small></td><td>'+esc(t.role)+'<br>'+esc(bn(t.branch))+'</td><td>'+esc(t.subjects||"")+'<br><small>'+esc((t.cls||[]).join(", "))+'</small></td><td><button class="btn g" style="margin:0 0 4px;padding:4px 8px" data-e="'+t.id+'">አርም</button><br><button class="btn r" style="margin:0;padding:4px 8px" data-s="'+t.id+'">ሰርዝ</button></td></tr>'}).join("")};
-$("tl").addEventListener("click",async function(e){var id=e.target.getAttribute("data-e");if(!id)return;var t=ST.filter(function(x){return x.id===id})[0];if(!t)return;
- var s1=prompt("ትምህርቶች (በኮማ):",t.subjects||"");if(s1===null)return;var c1=prompt("ክፍሎች (ምሳሌ: 4,5,6,7,8 ወይም 2A, 7B):",(t.cls||[]).join(", "));if(c1===null)return;
- var sk=subKeys(s1);if(sk.bad.length){alert("ያልታወቀ ትምህርት: "+sk.bad.join(", "));return}
- try{await updateDoc(doc(db,"staff",id),{subjects:s1.trim(),sub:sk.out,subk:sk.out.reduce(function(a,k){return a.concat([k+"_1",k+"_2"])},[]),cls:parseCls(c1)});$("am").textContent="✓ ተቀይሯል";loadAd()}catch(x){$("am").textContent="ስህተት: "+x.code}});
 var rd5=rdAd;rdAd=function(){rd5();$("pm").value=D.pm;$("gs").value=D.gs};
 
 function semAvgPct(s,sub,sem,m){var t=0;for(var k in m)t+=m[k];var o=sem==="1"?"2":"1",om=s.ml&&s.ml[sub+"_"+o];if(!om)return t;var u=0;for(var k2 in om)u+=om[k2];return(t+u)/2}
@@ -863,17 +859,20 @@ function cedOpen(id){var t=ST.filter(function(x){return x.id===id})[0];if(!t)ret
  function cdr(first){var chk=first?(t.cls||[]):[].slice.call(w.querySelectorAll("#ced_c input:checked")).map(function(e){return e.value}),
   rows=all.filter(function(c){return(first&&chk.indexOf(c)>-1)||!cb[c]||cb[c].id===bid});
   w.querySelector("#ced_c").innerHTML=rows.map(function(c){var tag=cb[c]&&cb[c].id!==bid?' <small style="color:#ef4444">⚠ '+esc(cb[c].name)+'</small>':(!cb[c]?' <small>(ቅርንጫፍ አልተመደበም)</small>':'');return'<label><input type="checkbox" value="'+esc(c)+'"'+(chk.indexOf(c)>-1?' checked':'')+'> '+esc(c)+tag+'</label>'}).join("")||'<div class="msg">ለዚህ ቅርንጫፍ ክፍል የለም። መጀመሪያ የቅርንጫፉን ተማሪዎች ያስመዝግቡ።</div>'}
- w.innerHTML='<div class="bx"><h2 style="margin-top:0">'+esc(t.name)+'</h2><label style="display:block"><b>ቅርንጫፍ</b></label><select id="ced_b">'+(BR||[]).map(function(b){return'<option value="'+esc(b.id)+'"'+(b.id===bid?' selected':'')+'>'+esc(b.name)+'</option>'}).join("")+'</select><label style="display:block;margin-top:8px"><b>ክፍሎች</b></label><div id="ced_c"></div>'+
+ var RL=[["teacher","መምህር"],["homeroom","Homeroom መምህር"],["director","የቅርንጫፍ ዳይሬክተር"]],tsub=t.sub||[];
+ w.innerHTML='<div class="bx"><h2 style="margin-top:0">'+esc(t.name)+'</h2><label style="display:block"><b>ሚና</b></label><select id="ced_r">'+RL.map(function(r){return'<option value="'+r[0]+'"'+(t.role===r[0]?' selected':'')+'>'+r[1]+'</option>'}).join("")+'</select><label style="display:block;margin-top:8px"><b>ትምህርቶች</b></label><div id="ced_s">'+SUB.map(function(x){return'<label><input type="checkbox" value="'+esc(x[0])+'"'+(tsub.indexOf(x[0])>-1?' checked':'')+'> '+esc(x[1])+'</label>'}).join("")+'</div><label style="display:block;margin-top:8px"><b>ቅርንጫፍ</b></label><select id="ced_b">'+(BR||[]).map(function(b){return'<option value="'+esc(b.id)+'"'+(b.id===bid?' selected':'')+'>'+esc(b.name)+'</option>'}).join("")+'</select><label style="display:block;margin-top:8px"><b>ክፍሎች</b></label><div id="ced_c"></div>'+
   '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="ced_ok">አስቀምጥ</button><button class="btn g" id="ced_no">ተው</button></div><div class="msg" id="ced_m"></div></div>';
  cdr(true);w.classList.remove("hide");
  $("ced_b").onchange=function(){bid=$("ced_b").value;cdr(false)};
  $("ced_no").onclick=function(){w.classList.add("hide")};
  $("ced_ok").onclick=async function(){var ch=[].slice.call(w.querySelectorAll("#ced_c input:checked")).map(function(e){return e.value});
-  try{await setDoc(doc(db,"staff",id),{branch:bid,cls:ch},{merge:true});w.classList.add("hide");loadAd()}catch(e){$("ced_m").textContent="ስህተት: "+e.code}}}
+  var sk=[].slice.call(w.querySelectorAll("#ced_s input:checked")).map(function(e){return e.value}),rl=$("ced_r").value;
+  if(rl!=="director"&&(!sk.length||!ch.length)&&!confirm("ትምህርት ወይም ክፍል አልተመረጠም — መምህሩ ምንም ማስገባት አይችልም። ይቀጥል?"))return;
+  try{await setDoc(doc(db,"staff",id),{role:rl,branch:bid,cls:ch,sub:sk,subk:sk.reduce(function(a,k){return a.concat([k+"_1",k+"_2"])},[]),subjects:SUB.filter(function(x){return sk.indexOf(x[0])>-1}).map(function(x){return x[1]}).join(", ")},{merge:true});w.classList.add("hide");loadAd()}catch(e){$("ced_m").textContent="ስህተት: "+e.code}}}
 function tlFix(){var tb=$("tl");if(!tb)return;var rows=tb.querySelectorAll("tr"),cb=D.cb||{};
  ST.forEach(function(t,i){var r=rows[i];if(!r||r.querySelector("[data-e]"))return;var c=r.querySelectorAll("td"),bad=(t.cls||[]).filter(function(x){return cb[x]&&cb[x].id!==t.branch});
   if(c[2]&&bad.length)c[2].insertAdjacentHTML("beforeend",'<br><small style="color:#ef4444">⚠ ከሌላ ቅርንጫፍ: '+esc(bad.join(", "))+'</small>');
-  if(c[3])c[3].insertAdjacentHTML("afterbegin",'<button class="btn g" style="margin:0 0 4px;padding:4px 8px" data-e="'+esc(t.id)+'">✏️ ቅርንጫፍ/ክፍሎች</button> ')})}
+  if(c[3])c[3].insertAdjacentHTML("afterbegin",'<button class="btn g" style="margin:0 0 4px;padding:4px 8px" data-e="'+esc(t.id)+'">✏️ አርም</button> ')})}
 $("tl").addEventListener("click",function(e){var i=e.target.getAttribute("data-e");if(i)cedOpen(i)});
 var rd9=rdAd;rdAd=function(){rd9();tlFix();tcBuild()};
 var as9=window.addStaff;window.addStaff=async function(){await as9();tcBuild()};
