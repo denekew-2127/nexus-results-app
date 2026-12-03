@@ -905,7 +905,7 @@ window.dvSem=function(v){DVSEM=v;dvDraw()};
 function dvView(r){var w=$("dvw"),L=D.s.filter(function(s){return s.gr===r.c}),sm=MC.reduce(function(a,c){return a+c[2]},0),
  h='<div class="bx"><h2 style="margin-top:0">'+esc(r.c)+' — '+esc(r.sn)+' (Sem '+(DVSEM==="1"?"I":"II")+')</h2><div class="tw"><table><tr><th>#</th><th>Name</th>'+MC.map(function(c){return'<th>'+esc(c[1])+'<br>('+c[2]+')</th>'}).join("")+'<th>Sub<br>('+sm+')</th><th>Final<br>(30)</th><th>Total</th></tr>';
  L.forEach(function(s,i){var m=(s.ml||{})[r.sc+"_"+DVSEM],st=0,cells=MC.map(function(c){var v=m&&m[c[0]];if(v!=null&&v!=="")st+=+v||0;return'<td>'+(v==null||v===""?"–":v)+'</td>'}).join(""),fe=m&&m.fe;
-  h+='<tr><td>'+(i+1)+'</td><td>'+esc(s.name)+'</td>'+cells+'<td>'+(m?st:"–")+'</td><td>'+(fe==null||fe===""?"–":fe)+'</td><td>'+(m?st+(+fe||0):"–")+'</td></tr>'});
+  h+='<tr><td>'+(i+1)+'</td><td>'+esc(s.name)+'</td>'+cells+'<td>'+(m?d1(st):"–")+'</td><td>'+(fe==null||fe===""?"–":fe)+'</td><td>'+(m?d1(st+(+fe||0)):"–")+'</td></tr>'});
  h+='</table></div><div style="margin-top:10px"><button class="btn g" id="dvw_x">ዝጋ</button></div></div>';w.innerHTML=h;w.classList.remove("hide");$("dvw_x").onclick=function(){w.classList.add("hide")}}
 function dvKey(t,r){return"nx_dv_"+t.id+"_"+r.c+"_"+r.sc+"_"+DVSEM}
 async function dvRemind(list){var by={},skipped=0,now=Date.now();
