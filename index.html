@@ -189,7 +189,8 @@ function persist(){try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}}
 load();
 function $(i){return document.getElementById(i)}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function r2(n){return Math.round(n*100)/100}
+function r2(n){return d1(n)}
+function d1(x){return Math.round((x+1e-9)*10)/10}
 function snm(gr,k,def){var cn=(window.CNV!=null?window.CNV:(D&&D.cn))||{},o=cn[String(gr||"").trim()];return(o&&o[k])?o[k]:def}
 function subsOf(gr,base,cs){base=base||SUB;cs=cs||(window.CSV!=null?window.CSV:(D&&D.cs))||{};var l=cs[gr]||cs[String(gr||"").trim()],r=(l&&l.length)?base.filter(function(x){return l.indexOf(x[0])>-1}):base;return r.map(function(x){var n=snm(gr,x[0],x[1]);return n===x[1]?x:[x[0],n,x[2]]})}
 function calc(s){var t=0,m=0,L=subsOf(s.gr),rows=L.map(function(x){var a=+s.a[x[0]]||0,sc=a/x[2]*100;t+=sc;m+=a;return{n:x[1],a:a,o:x[2],sc:sc}});
@@ -283,7 +284,7 @@ function mlFill(){var c=$("m_s").value;$("m_s").innerHTML=subsOf(($("m_g").value
 var rs0=renderSubs;renderSubs=function(){rs0();mlFill()};
 function mlCalc(){var rows=$("mt").querySelectorAll("tr[data-i]");for(var i=0;i<rows.length;i++){var st=0,fe=0;
  rows[i].querySelectorAll("input").forEach(function(e){var v=+e.value||0;if(e.dataset.k==="fe")fe=v;else st+=v});
- rows[i].querySelector(".st").textContent=st;rows[i].querySelector(".tt").textContent=st+fe}}
+ rows[i].querySelector(".st").textContent=d1(st);rows[i].querySelector(".tt").textContent=d1(st+fe)}}
 function mlOpen(){var g=$("m_g").value.trim(),k=$("m_s").value+"_"+$("m_q").value,L=D.s.filter(function(x){return x.gr===g}).sort(function(a,b){return a.name.localeCompare(b.name)});
  if(!L.length){$("mt").innerHTML="";$("mb").classList.add("hide");$("mm").textContent="በዚህ ክፍል ተማሪ የለም። ከታች ጨምር።";return}
  var inp=function(c,m){return '<td><input type="number" min="0" max="'+c[2]+'" data-k="'+c[0]+'" value="'+(m[c[0]]==null?"":m[c[0]])+'" style="width:56px;padding:4px"></td>'};
@@ -400,8 +401,8 @@ function trSub(kind){var rows=$("mt").querySelectorAll("tr[data-i]");if(!rows.le
   q?["No","Student Name","Sex","Work Sh't 1 (5)","Test 1 (10)","Mid (20)","Total (35)"]:["No","Student Name","Sex","Sub total","Final Exam","Total","Remark"]];
  if(!q)A.push(["","","","70%","30%","100%",""]);
  rows.forEach(function(r,i){var td=r.querySelectorAll("td"),v={},n=function(z){return z==null?"":z};r.querySelectorAll("input").forEach(function(e){v[e.dataset.k]=e.value===""?null:+e.value});
-  if(q)A.push([i+1,td[1].textContent,td[2].textContent,n(v.w1),n(v.t1),n(v.mi),(v.w1||0)+(v.t1||0)+(v.mi||0)]);
-  else{var st=0;["w1","t1","as","mi","w2","t2","qu","eb"].forEach(function(k){st+=v[k]||0});A.push([i+1,td[1].textContent,td[2].textContent,st,n(v.fe),st+(v.fe||0),""])}});
+  if(q)A.push([i+1,td[1].textContent,td[2].textContent,n(v.w1),n(v.t1),n(v.mi),d1((v.w1||0)+(v.t1||0)+(v.mi||0))]);
+  else{var st=0;["w1","t1","as","mi","w2","t2","qu","eb"].forEach(function(k){st+=v[k]||0});A.push([i+1,td[1].textContent,td[2].textContent,d1(st),n(v.fe),d1(st+(v.fe||0)),""])}});
  var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(A),"Transfer");XLSX.writeFile(wb,"transfer_"+(q?"Q1":"S"+$("m_q").value)+"_"+g.replace(/\s/g,"")+"_"+sx.replace(/\s/g,"")+".xlsx")}
 function rcPre(k){var on=k==="q1"?["w1","t1","mi"]:null;document.querySelectorAll(".rck").forEach(function(e){e.checked=!on||on.indexOf(e.dataset.k)>-1});rcTot()}
 function assignBr(){var id=$("cb_all").value,b=(window.BRL||[]).filter(function(x){return x.id===id})[0];if(!b){$("cm").textContent="መጀመሪያ ቅርንጫፍ ይምረጡ።";return}var n=0;Object.keys(clsAll()).forEach(function(c){if(!D.cb[c]){D.cb[c]={id:b.id,name:b.name};n++}});clDone("✓ "+n+" ክፍሎች ለ "+b.name+" ተመድበዋል")}
@@ -682,12 +683,12 @@ window.mlSave=async function(){var sub=$("m_s").value,sem=$("m_q").value,g=$("m_
  try{await Promise.all(jobs);
   var sx=SUB.filter(function(y){return y[0]===sub})[0];
   await Promise.all(RD.map(function(o){var st=D.s.filter(function(y){return y.id===o.id})[0];if(!st||!sx)return null;st.ml=st.ml||{};st.ml[sub+"_"+sem]=o.m;st.a=st.a||{};
-   var val=Math.round(semAvgPct(st,sub,sem,o.m)/100*sx[2]);st.a[sub]=val;var u={};u["a."+sub]=val;u["ml."+sub+"_"+sem]=o.m;return updateDoc(doc(db,"students",o.id),u)}).filter(Boolean));
+   var val=d1(semAvgPct(st,sub,sem,o.m)/100*sx[2]);st.a[sub]=val;var u={};u["a."+sub]=val;u["ml."+sub+"_"+sem]=o.m;return updateDoc(doc(db,"students",o.id),u)}).filter(Boolean));
   $("mm").textContent="✓ "+jobs.length+" ውጤት ተቀምጧል (ለተማሪዎች ወዲያው ይታያል)"+(isAdm?" — ለተማሪዎች ለማሳየት «ውጤት አትም» ይንኩ":"")}catch(e){$("mm").textContent="ስህተት: "+e.code}};
 window.pubCl=async function(){var g=$("m_g").value.trim(),sem=$("m_q").value;if(!g)return;$("mm").textContent="እየታተመ...";
  try{var q=await getDocs(query(collection(db,"marks"),where("cls","==",g),where("sem","==",sem))),n=0;
   q.docs.forEach(function(d){var x=d.data(),s=D.s.filter(function(y){return y.id===x.sid})[0],sx=SUB.filter(function(y){return y[0]===x.sub})[0];if(!s||!sx)return;
-   var t=0;for(var k in x.m)t+=x.m[k];s.ml=s.ml||{};s.ml[x.sub+"_"+sem]=x.m;s.a[x.sub]=Math.round(semAvgPct(s,x.sub,sem,x.m)/100*sx[2]);n++});
+   var t=0;for(var k in x.m)t+=x.m[k];s.ml=s.ml||{};s.ml[x.sub+"_"+sem]=x.m;s.a[x.sub]=d1(semAvgPct(s,x.sub,sem,x.m)/100*sx[2]);n++});
   RANKNOW=true;persist();draw();$("mm").textContent="✓ "+n+" ውጤት ታትሟል — ተማሪዎች ማየት ይችላሉ (ደረጃዎችም ይታደሳሉ)"}catch(e){$("mm").textContent="ስህተት: "+e.code}};
 
 var rd0=rdAd;rdAd=function(){rd0();window.BRL=BR;rdCl();$("sm1").checked=SM["1"]!==false;$("sm2").checked=SM["2"]!==false;setDoc(doc(db,"config","directory"),{t:ST.map(function(x){return{id:x.id,n:x.name,s:x.subjects||""}})}).catch(function(){});var me=auth.currentUser.uid;
@@ -923,7 +924,7 @@ function tsSem(v){return v==="1"?"I":"II"}
 function tsKL(k){return(TSK[k]||TSK.s).lab}
 function tsErr(e){return(e&&e.code)==="permission-denied"?"አልተፈቀደም — Admin በ Firebase Rules ላይ «transfers» መጨመር አለበት።":"ስህተት: "+((e&&e.code)||e)}
 function tsSubName(c,k){return snm(c,k,(SUB.filter(function(x){return x[0]===k})[0]||[k,k])[1])}
-function r1(x){return Math.round(x*10)/10}
+function r1(x){return d1(x)}
 /* one student's transfer values for a subject: quarter = WS1+Test1+Mid (35); semester = sub total (70) + final (30) */
 function tsVal(s,sub,sem,k){var m=s.ml&&s.ml[sub+"_"+sem];if(!m)return null;var has=function(x){return m[x]!==""&&m[x]!=null},v=function(x){return has(x)?+m[x]||0:0};
  if(k==="q"){if(!["w1","t1","mi"].some(has))return null;return{w1:has("w1")?v("w1"):null,t1:has("t1")?v("t1"):null,mi:has("mi")?v("mi"):null,t:r1(v("w1")+v("t1")+v("mi"))}}
