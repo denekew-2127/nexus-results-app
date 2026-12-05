@@ -661,7 +661,7 @@ var mf1=window.mlFill;window.mlFill=function(){mf1();if(!isAdm&&ME){var c=$("m_s
 function gsOne(iid,sid){var inp=$(iid),sl=$(sid);if(!inp)return;
  if(isAdm||!ME){if(sl)sl.classList.add("hide");inp.classList.remove("hide");return}
  var cls=ME.cls||[];
- if(!sl){sl=document.createElement("select");sl.id=sid;inp.parentNode.insertBefore(sl,inp.nextSibling);sl.onchange=function(){inp.value=sl.value}}
+ if(!sl){sl=document.createElement("select");sl.id=sid;inp.parentNode.insertBefore(sl,inp.nextSibling);sl.onchange=function(){inp.value=sl.value;if(iid==="m_g"&&window.mlFill)window.mlFill()}}
  var cur=mcls(inp.value)||sl.value;
  sl.innerHTML=cls.map(function(x){return'<option value="'+esc(x)+'">'+esc(x)+'</option>'}).join("");
  if(cur&&cls.indexOf(cur)>-1)sl.value=cur;inp.value=sl.value||"";
@@ -895,7 +895,8 @@ function cedOpen(id){var t=ST.filter(function(x){return x.id===id})[0];if(!t)ret
  $("ced_no").onclick=function(){w.classList.add("hide")};
  $("ced_ok").onclick=async function(){var rl=$("ced_r").value,cl=[],sk=[];A.forEach(function(x){var q=x.split("|");if(cl.indexOf(q[0])<0)cl.push(q[0]);if(sk.indexOf(q[1])<0)sk.push(q[1])});
   if(rl!=="director"&&!A.length&&!confirm("ምንም ምደባ የለም — መምህሩ ምንም ማስገባት አይችልም። ይቀጥል?"))return;
-  try{await setDoc(doc(db,"staff",id),{role:rl,branch:bid,asg:A,cls:cl,sub:sk,subk:sk.reduce(function(a,k){return a.concat([k+"_1",k+"_2"])},[]),subjects:sk.map(sn).join(", ")},{merge:true});w.classList.add("hide");loadAd()}catch(e){$("ced_m").textContent="ስህተት: "+e.code}}}
+  try{await setDoc(doc(db,"staff",id),{role:rl,branch:bid,asg:A,cls:cl,sub:sk,subk:sk.reduce(function(a,k){return a.concat([k+"_1",k+"_2"])},[]),subjects:sk.map(sn).join(", ")},{merge:true});w.classList.add("hide");loadAd();nxToast("✓ "+t.name+": "+A.length+" ምደባ ተቀምጧል — "+(sk.map(sn).join(", ")||"ምንም"))}catch(e){$("ced_m").textContent="ስህተት: "+e.code}}}
+function nxToast(t){var b=document.createElement("div");b.style.cssText="position:fixed;left:10px;right:10px;top:12px;z-index:9999;background:#16a34a;color:#fff;padding:12px;border-radius:10px;text-align:center;font-size:14px";b.textContent=t;document.body.appendChild(b);setTimeout(function(){b.remove()},4500)}
 function tlFix(){var tb=$("tl");if(!tb)return;var rows=tb.querySelectorAll("tr"),cb=D.cb||{};
  ST.forEach(function(t,i){var r=rows[i];if(!r||r.querySelector("[data-e]"))return;var c=r.querySelectorAll("td"),bad=(t.cls||[]).filter(function(x){return cb[x]&&cb[x].id!==t.branch});
   if(c[2]&&bad.length)c[2].insertAdjacentHTML("beforeend",'<br><small style="color:#ef4444">⚠ ከሌላ ቅርንጫፍ: '+esc(bad.join(", "))+'</small>');
