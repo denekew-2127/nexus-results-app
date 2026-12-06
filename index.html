@@ -299,7 +299,7 @@ function mlOpen(){var g=$("m_g").value.trim(),k=$("m_s").value+"_"+$("m_q").valu
 function mlSave(){var k=$("m_s").value+"_"+$("m_q").value,sx=SUB.filter(function(x){return x[0]===$("m_s").value})[0];if(!sx)return;
  $("mt").querySelectorAll("tr[data-i]").forEach(function(r){var s=D.s.filter(function(x){return x.id===r.dataset.i})[0],m={},tot=0;if(!s)return;
   r.querySelectorAll("input").forEach(function(e){if(e.value!==""){m[e.dataset.k]=+e.value;tot+=+e.value}});
-  s.ml=s.ml||{};s.ml[k]=m;s.a[sx[0]]=Math.round(tot/100*sx[2])});
+  s.ml=s.ml||{};s.ml[k]=m;s.a[sx[0]]=d1(tot)});
  persist();draw();$("mm").textContent="✓ ማርክሊስቱ ተቀምጧል — ድምሩ በተማሪ ውጤት ውስጥ ተመዝግቧል"}
 function bulk(){var g=$("m_g").value.trim(),n=0;
  $("bk").value.split("\n").forEach(function(l){var p=l.split(/[,\t]/).map(function(x){return x.trim()});if(p.length<2||!p[1])return;var pid=(!p[0]||p[0]==="*")?newId():p[0];if(D.s.some(function(x){return x.id===pid}))return;
@@ -694,7 +694,7 @@ async function qFlush(manual){if(QBUSY||!auth.currentUser)return;QBUSY=true;var 
  try{for(var n=0;n<q.length;n++){var it=q[n];
   try{await qTO(setDoc(doc(db,"marks",it.sid+"_"+it.sub+"_"+it.sem),{sid:it.sid,cls:it.cls,sub:it.sub,sem:it.sem,m:it.m,by:it.by,at:it.at}),15000);
    var st=D.s.filter(function(y){return y.id===it.sid})[0],sx=SUB.filter(function(y){return y[0]===it.sub})[0];
-   if(st&&sx){st.ml=st.ml||{};st.ml[it.sub+"_"+it.sem]=it.m;st.a=st.a||{};var v=d1(semAvgPct(st,it.sub,it.sem,it.m)/100*sx[2]);st.a[it.sub]=v;var u={};u["a."+it.sub]=v;u["ml."+it.sub+"_"+it.sem]=it.m;await qTO(updateDoc(doc(db,"students",it.sid),u),15000)}
+   if(st&&sx){st.ml=st.ml||{};st.ml[it.sub+"_"+it.sem]=it.m;st.a=st.a||{};var v=d1(semAvgPct(st,it.sub,it.sem,it.m));st.a[it.sub]=v;var u={};u["a."+it.sub]=v;u["ml."+it.sub+"_"+it.sem]=it.m;await qTO(updateDoc(doc(db,"students",it.sid),u),15000)}
    ok++}
   catch(e){if(e&&e.code==="permission-denied"){bad++}else{keep=keep.concat(q.slice(n));break}}}
  }finally{QBUSY=false;qPut(keep)}
@@ -708,7 +708,7 @@ window.mlSave=async function(){var sub=$("m_s").value,sem=$("m_q").value,g=$("m_
  $("mt").querySelectorAll("tr[data-i]").forEach(function(r){var m={};r.querySelectorAll("input").forEach(function(e){if(e.value!=="")m[e.dataset.k]=+e.value});
   RD.push({sid:r.dataset.i,cls:g,sub:sub,sem:sem,m:m,by:uid,at:now})});
  var q=qGet().filter(function(x){return!RD.some(function(o){return o.sid===x.sid&&o.sub===x.sub&&o.sem===x.sem})}).concat(RD);qPut(q);
- RD.forEach(function(o){var st=D.s.filter(function(y){return y.id===o.sid})[0];if(!st||!sx)return;st.ml=st.ml||{};st.ml[sub+"_"+sem]=o.m;st.a=st.a||{};st.a[sub]=d1(semAvgPct(st,sub,sem,o.m)/100*sx[2])});
+ RD.forEach(function(o){var st=D.s.filter(function(y){return y.id===o.sid})[0];if(!st||!sx)return;st.ml=st.ml||{};st.ml[sub+"_"+sem]=o.m;st.a=st.a||{};st.a[sub]=d1(semAvgPct(st,sub,sem,o.m))});
  try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}
  $("mm").textContent="እየላከ...";await qFlush();
  var left=qGet().length;
@@ -716,7 +716,7 @@ window.mlSave=async function(){var sub=$("m_s").value,sem=$("m_q").value,g=$("m_
 window.pubCl=async function(){var g=$("m_g").value.trim(),sem=$("m_q").value;if(!g)return;$("mm").textContent="እየታተመ...";
  try{var q=await getDocs(query(collection(db,"marks"),where("cls","==",g),where("sem","==",sem))),n=0;
   q.docs.forEach(function(d){var x=d.data(),s=D.s.filter(function(y){return y.id===x.sid})[0],sx=SUB.filter(function(y){return y[0]===x.sub})[0];if(!s||!sx)return;
-   var t=0;for(var k in x.m)t+=x.m[k];s.ml=s.ml||{};s.ml[x.sub+"_"+sem]=x.m;s.a[x.sub]=d1(semAvgPct(s,x.sub,sem,x.m)/100*sx[2]);n++});
+   var t=0;for(var k in x.m)t+=x.m[k];s.ml=s.ml||{};s.ml[x.sub+"_"+sem]=x.m;s.a[x.sub]=d1(semAvgPct(s,x.sub,sem,x.m));n++});
   RANKNOW=true;persist();draw();$("mm").textContent="✓ "+n+" ውጤት ታትሟል — ተማሪዎች ማየት ይችላሉ (ደረጃዎችም ይታደሳሉ)"}catch(e){$("mm").textContent="ስህተት: "+e.code}};
 
 var rd0=rdAd;rdAd=function(){rd0();window.BRL=BR;rdCl();$("sm1").checked=SM["1"]!==false;$("sm2").checked=SM["2"]!==false;setDoc(doc(db,"config","directory"),{t:ST.map(function(x){return{id:x.id,n:x.name,s:x.subjects||""}})}).catch(function(){});var me=auth.currentUser.uid;
