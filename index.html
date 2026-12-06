@@ -203,18 +203,22 @@ function look(){var q=$("rq").value.trim(),s=D.s.filter(function(x){return x.id=
 function card(s){var c=calc(s),ok=c.avg>=PM();
  return '<div class="card"><h2 style="text-align:center">Student Profile</h2><p style="text-align:center;font-weight:700;margin:6px 0 12px">'+esc(s.name)+'</p><div class="grid">'+
  [["Registration Number",s.id],["Nationality","Ethiopian"],["Gender",s.g],["Zone",s.z],["Grade",s.gr],["Woreda",s.w],["Academic Year",s.y],["School","NEXUS"]].map(function(p){return '<div><span style="font-size:12px;color:var(--mu)">'+p[0]+'</span><br><b>'+esc(p[1])+'</b></div>'}).join("")+
- '</div></div><div class="card"><h2>Result Summary</h2><div class="sum"><div><span>Total Score</span><b>'+r2(c.total)+'</b></div><div><span>Mark</span><b>'+c.mark+'</b></div>'+(RV("p")?'<div><span>Percentile</span><b>'+r2(pct(s))+'</b></div>':'')+'<div><span>Average</span><b>'+r2(c.avg)+'</b></div>'+(RV("t")?'<div><span>Status</span><span class="badge '+(ok?"p":"f")+'">'+(ok?"✓ Passed":"Failed")+'</span></div>':'')+'</div></div>'+
- '<div class="card"><h2>Subject Wise Results</h2><div class="tw"><table><tr><th>Subject</th><th>Answered</th><th>Score / 100</th></tr>'+
- c.rows.map(function(r){return '<tr><td>'+r.n+'</td><td>'+r.a+' / '+r.o+'</td><td>'+r2(r.sc)+' / 100</td></tr>'}).join("")+'</table></div></div>'}
+ '</div></div><div class="card"><h2>Result Summary</h2><div class="sum"><div><span>Total Score</span><b>'+d1(c.mark)+' <small style="font-weight:400;opacity:.7">/ '+c.rows.reduce(function(p,r){return p+r.o},0)+'</small></b></div><div><span>Mark</span><b>'+d1(c.mark)+'</b></div>'+(RV("p")?'<div><span>Percentile</span><b>'+r2(pct(s))+'</b></div>':'')+'<div><span>Average</span><b>'+r2(c.avg)+'</b></div>'+(RV("t")?'<div><span>Status</span><span class="badge '+(ok?"p":"f")+'">'+(ok?"✓ Passed":"Failed")+'</span></div>':'')+'</div></div>'+
+ '<div class="card"><h2>Subject Wise Results</h2><div class="tw"><table><tr><th>Subject</th><th>Score</th></tr>'+
+ c.rows.map(function(r){return '<tr><td>'+r.n+'</td><td>'+d1(r.a)+' / '+r.o+'</td></tr>'}).join("")+'</table></div></div>'}
 function login(){if($("pin").value===D.pin){$("lg").classList.add("hide");$("tp").classList.remove("hide");$("lm").textContent="";draw()}else $("lm").textContent="PIN ትክክል አይደለም።"}
 function out(){$("tp").classList.add("hide");$("lg").classList.remove("hide");$("pin").value=""}
 function chPin(){var p=$("np").value.trim();if(p.length<4){alert("ቢያንስ 4 ቁጥር ያስገቡ");return}D.pin=p;persist();$("np").value="";alert("PIN ተቀይሯል")}
 function renderSubs(){var old={};SUB.forEach(function(x){var e=$("s_"+x[0]);if(e)old[x[0]]=e.value});
  $("subs").innerHTML=SUB.map(function(x){return '<div><label>'+esc(x[1])+' (/'+x[2]+')</label><input type="number" min="0" max="'+x[2]+'" id="s_'+x[0]+'"></div>'}).join("");
  SUB.forEach(function(x){if(old[x[0]]!=null)$("s_"+x[0]).value=old[x[0]]});
- $("sl").innerHTML=SUB.map(function(x,i){return '<tr><td>'+(i+1)+'. '+esc(x[1])+'</td><td>/ '+x[2]+'</td><td style="white-space:nowrap"><button class="btn g" style="margin:0 3px 0 0;padding:4px 10px" data-u="'+i+'">↑</button><button class="btn g" style="margin:0 8px 0 0;padding:4px 10px" data-d="'+i+'">↓</button><button class="btn r" style="margin:0;padding:4px 8px" data-x="'+i+'">ሰርዝ</button></td></tr>'}).join("")}
+ $("sl").innerHTML='<tr><td colspan="3" style="padding:6px 0"><b>ሁሉንም ትምህርት ከ</b> <input type="number" id="mx_all" min="1" max="1000" style="width:80px" placeholder="35"> <button class="btn g" style="margin:0;padding:4px 10px" data-mxall="1">ተግብር</button></td></tr>'+SUB.map(function(x,i){return '<tr><td>'+(i+1)+'. '+esc(x[1])+'</td><td style="white-space:nowrap">/ <input type="number" min="1" max="1000" data-mx="'+i+'" value="'+x[2]+'" style="width:72px;padding:4px"></td><td style="white-space:nowrap"><button class="btn g" style="margin:0 3px 0 0;padding:4px 10px" data-u="'+i+'">↑</button><button class="btn g" style="margin:0 8px 0 0;padding:4px 10px" data-d="'+i+'">↓</button><button class="btn r" style="margin:0;padding:4px 8px" data-x="'+i+'">ሰርዝ</button></td></tr>'}).join("")}
 function mvSub(i,d){i=+i;var j=i+d;if(j<0||j>=SUB.length)return;var t=SUB[i];SUB[i]=SUB[j];SUB[j]=t;persist();renderSubs();draw();mlFill();$("sm").textContent="✓ የትምህርቶች ቅደም ተከተል ተቀምጧል — በ Marklist፣ በ Excel፣ በሪፖርት ካርድና በተማሪ ውጤት ገጽ ይታያል"}
-$("sl").addEventListener("click",function(e){var u=e.target.getAttribute&&e.target.getAttribute("data-u"),d=e.target.getAttribute&&e.target.getAttribute("data-d");if(u!=null)mvSub(u,-1);else if(d!=null)mvSub(d,1)});
+function setMax(i,v){v=+v;if(!(v>=1&&v<=1000)){$("sm").textContent="ከ1 እስከ 1000 ያስገቡ።";renderSubs();return}
+ if(i==="all")SUB.forEach(function(x){x[2]=v});else SUB[+i][2]=v;persist();renderSubs();draw();mlFill();$("sm").textContent="✓ የትምህርት ከፍተኛ ውጤት (ከስንት) ተቀምጧል — ለተማሪዎች በውጤት ገጽ ይታያል። የተቀመጡ ውጤቶች አይቀየሩም፤ ማርክሊስት እንደገና ሲቀመጥ በአዲሱ ይሰላል።"}
+$("sl").addEventListener("change",function(e){var i=e.target.getAttribute&&e.target.getAttribute("data-mx");if(i!=null)setMax(i,e.target.value)});
+$("sl").addEventListener("click",function(e){if(e.target.getAttribute&&e.target.getAttribute("data-mxall")){var v=$("mx_all").value;if(v)setMax("all",v);return}
+ var u=e.target.getAttribute&&e.target.getAttribute("data-u"),d=e.target.getAttribute&&e.target.getAttribute("data-d");if(u!=null)mvSub(u,-1);else if(d!=null)mvSub(d,1)});
 function addSub(){var n=$("ns").value.trim(),m=+$("nm").value||100;
  if(!n){$("sm").textContent="የትምህርቱን ስም ያስገቡ።";return}
  if(m<1||m>1000){$("sm").textContent="ከፍተኛ ውጤት ከ1 እስከ 1000።";return}
@@ -667,7 +671,10 @@ function gsOne(iid,sid){var inp=$(iid),sl=$(sid);if(!inp)return;
  if(cur&&cls.indexOf(cur)>-1)sl.value=cur;inp.value=sl.value||"";
  sl.classList.remove("hide");inp.classList.add("hide")}
 function gsBuild(){gsOne("m_g","m_gs");gsOne("mc_c","mc_cs")}
-var mf2=window.mlFill;window.mlFill=function(){mf2();gsBuild()};
+var mf2=window.mlFill;window.mlFill=function(){mf2();gsBuild();
+ if(!isAdm&&ME&&ME.asg&&ME.asg.length){var h=$("m_hint"),m=$("m_g");if(!h&&m){h=document.createElement("div");h.id="m_hint";h.style.cssText="font-size:12px;opacity:.85;margin:6px 0;grid-column:1/-1";var bx=$("m_q");(bx&&bx.parentNode&&bx.parentNode.parentNode||m.parentNode.parentNode).appendChild(h)}
+  if(h){var by={};ME.asg.forEach(function(x){var q=x.split("|");(by[q[0]]=by[q[0]]||[]).push(snm(q[0],q[1],(SUB.filter(function(y){return y[0]===q[1]})[0]||[0,q[1]])[1]))});
+   h.innerHTML="📌 የተመደቡልዎት፦ "+Object.keys(by).sort().map(function(c){return"<b>"+esc(c)+"</b>: "+esc(by[c].join(", "))}).join(" • ")}}};
 var mlOpen0=window.mlOpen;
 function asgOK(g,sub){var a=ME&&ME.asg;if(!a||!a.length)return(ME&&ME.sub||[]).indexOf(sub)>-1;var k=String(g||"").trim().toLowerCase()+"|"+sub;return a.some(function(x){return String(x).toLowerCase()===k})}
 function mcls(g){return(ME&&ME.cls||[]).filter(function(c){return c.trim().toLowerCase()===g.trim().toLowerCase()})[0]}
