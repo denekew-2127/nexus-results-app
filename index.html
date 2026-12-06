@@ -149,7 +149,7 @@ body.prp *{visibility:hidden}body.prp #rp,body.prp #rp *{visibility:visible}body
     <div><label>ክፍል (Grade)</label><input id="m_g" list="gl" value="Grade 8"><datalist id="gl"></datalist></div>
     <div><label>ሴሚስተር</label><select id="m_q"><option value="1">Semester I</option><option value="2" selected>Semester II</option></select></div>
    </div>
-   <button class="btn" onclick="mlOpen()">ማርክሊስት ክፈት</button> <button class="btn adm" onclick="pubCl()">📤 ውጤት አትም (Admin)</button> <button class="btn adm" onclick="tmpCards()">🖨 ጊዜያዊ ካርድ (Open house)</button> <button class="btn adm" onclick="rcClass()">📘 Report cards (ክፍል)</button> <button class="btn g hide" id="tfb" onclick="transferXl()">📊 Transfer sheet (Excel)</button>
+   <button class="btn" onclick="mlOpen()">ማርክሊስት ክፈት</button> <button class="btn adm" onclick="pubCl()">📤 ውጤት አትም (Admin)</button> <button class="btn adm" onclick="recalcCl()">🔄 ነጥብ አድስ (ከማርክሊስት)</button> <button class="btn adm" onclick="if(confirm('የሁሉም ክፍል ተማሪዎች ነጥብ ከማርክሊስት እንደገና ይሰላል። ይቀጥል?'))recalcCl(true)">🔄 የሁሉም ክፍል ነጥብ አድስ</button> <button class="btn adm" onclick="tmpCards()">🖨 ጊዜያዊ ካርድ (Open house)</button> <button class="btn adm" onclick="rcClass()">📘 Report cards (ክፍል)</button> <button class="btn g hide" id="tfb" onclick="transferXl()">📊 Transfer sheet (Excel)</button>
    <button class="btn g" onclick="xlExport()">⬇ Excel አውርድ</button> <label class="btn g" style="display:inline-block;cursor:pointer">⬆ Excel አስገባ<input type="file" accept=".xlsx,.xls,.csv" hidden onclick="try{sessionStorage.setItem('nx_pick','1')}catch(e){}" oncancel="try{sessionStorage.removeItem('nx_pick')}catch(e){}" onchange="xlImport(this.files[0]);this.value=''"></label>
    <div id="ts_t" class="hide" style="margin:8px 0;border:1px dashed var(--bd);border-radius:10px;padding:8px 10px"></div>
    <div class="adm" style="margin:6px 0"><label>ቅርንጫፍ (ለሚመዘገቡ ተማሪዎች)</label><select id="ri_b"></select><label>የክፍል ስም ቅጥያ (ለምሳሌ Selamber — ለዋናው ግቢ ባዶ ይተዉ)</label><input id="ri_s" placeholder="Selamber"></div>
@@ -713,6 +713,12 @@ window.mlSave=async function(){var sub=$("m_s").value,sem=$("m_q").value,g=$("m_
  $("mm").textContent="እየላከ...";await qFlush();
  var left=qGet().length;
  $("mm").textContent=left?"⚠ ሲስተሙ አልተገናኘም/ገደቡ አልቋል — "+left+" ውጤት በስልክዎ ላይ ተቀምጧል። አይጨነቁ፤ ሲስተሙ ሲነቃ ራሱ ይላካል (ይህን ገጽ ክፍት ወይም ቆይተው ይግቡ)።":"✓ "+RD.length+" ውጤት ተቀምጧል (ለተማሪዎች ወዲያው ይታያል)"+(isAdm?" — ለተማሪዎች ለማሳየት «ውጤት አትም» ይንኩ":"")};
+window.recalcCl=function(all){var g=all===true?"":$("m_g").value.trim(),n=0,t=0;if(!g&&all!==true){$("mm").textContent="ክፍል ያስገቡ።";return}
+ D.s.filter(function(x){return all===true||x.gr===g}).forEach(function(st){var seen={},ch=false;st.a=st.a||{};
+  Object.keys(st.ml||{}).forEach(function(k){var i=k.lastIndexOf("_"),sub=k.slice(0,i),sem=k.slice(i+1);if(seen[sub]||!SUB.some(function(y){return y[0]===sub}))return;seen[sub]=1;
+   var v=d1(semAvgPct(st,sub,sem,st.ml[k]));if(st.a[sub]!==v){st.a[sub]=v;ch=true}});
+  t++;if(ch)n++});
+ RANKNOW=true;persist();draw();$("mm").textContent="✓ "+(g||"ሁሉም ክፍል")+": "+t+" ተማሪ ተመርምሯል፣ "+n+" ተማሪ ተስተካክሏል (ነጥብ እንዳለ ከማርክሊስቱ ተሰላ)"};
 window.pubCl=async function(){var g=$("m_g").value.trim(),sem=$("m_q").value;if(!g)return;$("mm").textContent="እየታተመ...";
  try{var q=await getDocs(query(collection(db,"marks"),where("cls","==",g),where("sem","==",sem))),n=0;
   q.docs.forEach(function(d){var x=d.data(),s=D.s.filter(function(y){return y.id===x.sid})[0],sx=SUB.filter(function(y){return y[0]===x.sub})[0];if(!s||!sx)return;
