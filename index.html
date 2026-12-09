@@ -30,6 +30,7 @@ th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--bd);white-sp
 .msg{color:var(--bad);font-size:14px;margin-top:8px}
 footer{text-align:center;color:var(--mu);font-size:12px;padding:16px}
 .hide{display:none}
+@media print{#res{font-size:11px!important}#res .card{padding:8px 10px!important;margin:5px 0!important;break-inside:avoid}#res h2{font-size:14px!important;margin:2px 0 4px!important}#res td,#res th{padding:3px 6px!important}#res .sum b{font-size:16px!important}}
 @media print{body *{visibility:hidden}#res,#res *{visibility:visible}#res{position:absolute;left:0;top:0;width:100%}#res .noprint{display:none!important}body{background:#fff!important}#res *{color:#000!important;background:#fff!important;border-color:#999!important}}
 body.tch .adm{display:none!important}
 #idp{display:none}.idc{border:1px solid #000;border-radius:6px;padding:6px;width:86mm;height:54mm;box-sizing:border-box;display:inline-block;margin:2mm;vertical-align:top;font-size:12px;background:#fff;color:#000}.idr{display:flex;gap:8px;margin-top:6px}.idph{width:24mm;height:30mm;border:1px solid #888;flex:none;overflow:hidden}.idph img{width:100%;height:100%;object-fit:cover}
@@ -203,9 +204,9 @@ function look(){var q=$("rq").value.trim(),s=D.s.filter(function(x){return x.id=
 function card(s){var c=calc(s),ok=c.avg>=PM();
  return '<div class="card"><h2 style="text-align:center">Student Profile</h2><p style="text-align:center;font-weight:700;margin:6px 0 12px">'+esc(s.name)+'</p><div class="grid">'+
  [["Registration Number",s.id],["Nationality","Ethiopian"],["Gender",s.g],["Zone",s.z],["Grade",s.gr],["Woreda",s.w],["Academic Year",s.y],["School","NEXUS"]].map(function(p){return '<div><span style="font-size:12px;color:var(--mu)">'+p[0]+'</span><br><b>'+esc(p[1])+'</b></div>'}).join("")+
- '</div></div><div class="card"><h2>Result Summary</h2><div class="sum"><div><span>Total Score</span><b>'+d1(c.mark)+' <small style="font-weight:400;opacity:.7">/ '+c.rows.reduce(function(p,r){return p+r.o},0)+'</small></b></div><div><span>Mark</span><b>'+d1(c.mark)+'</b></div>'+(RV("p")?'<div><span>Percentile</span><b>'+r2(pct(s))+'</b></div>':'')+'<div><span>Average</span><b>'+d1(c.rows.length?c.mark/c.rows.length:0)+' <small style="font-weight:400;opacity:.7">/ '+d1(c.rows.length?c.rows.reduce(function(p,r){return p+r.o},0)/c.rows.length:0)+'</small></b></div>'+(RV("t")?'<div><span>Status</span><span class="badge '+(ok?"p":"f")+'">'+(ok?"✓ Passed":"Failed")+'</span></div>':'')+'</div></div>'+
- '<div class="card"><h2>Subject Wise Results</h2><div class="tw"><table><tr><th>Subject</th><th>Score</th></tr>'+
- c.rows.map(function(r){return '<tr><td>'+r.n+'</td><td>'+d1(r.a)+' / '+r.o+'</td></tr>'}).join("")+'</table></div></div>'}
+ '</div></div><div class="card"><h2>Result Summary</h2><div class="sum"><div><span>Total Score</span><b>'+d1(c.mark)+'</b></div><div><span>Mark</span><b>'+d1(c.mark)+'</b></div>'+(RV("p")?'<div><span>Percentile</span><b>'+r2(pct(s))+'</b></div>':'')+'<div><span>Average</span><b>'+d1(c.rows.length?c.mark/c.rows.length:0)+'</b></div>'+(RV("t")?'<div><span>Status</span><span class="badge '+(ok?"p":"f")+'">'+(ok?"✓ Passed":"Failed")+'</span></div>':'')+'</div></div>'+
+ '<div class="card"><h2>Subject Wise Results</h2><div class="tw"><table><tr><th>Subject</th><th>Answered</th><th>Score / '+(c.rows.length&&c.rows.every(function(r){return r.o===c.rows[0].o})?c.rows[0].o:'')+'</th></tr>'+
+ c.rows.map(function(r){return '<tr><td>'+r.n+'</td><td>'+d1(r.a)+' / '+r.o+'</td><td>'+d1(r.a)+' / '+r.o+'</td></tr>'}).join("")+'</table></div></div>'}
 function login(){if($("pin").value===D.pin){$("lg").classList.add("hide");$("tp").classList.remove("hide");$("lm").textContent="";draw()}else $("lm").textContent="PIN ትክክል አይደለም።"}
 function out(){$("tp").classList.add("hide");$("lg").classList.remove("hide");$("pin").value=""}
 function chPin(){var p=$("np").value.trim();if(p.length<4){alert("ቢያንስ 4 ቁጥር ያስገቡ");return}D.pin=p;persist();$("np").value="";alert("PIN ተቀይሯል")}
@@ -648,7 +649,7 @@ function dashDraw(){var d=$("dsh");if(!d||!auth.currentUser)return;
  }else{
   var cls=(ME&&ME.cls)||[],subs=(ME&&ME.sub)||[],mine=S.filter(function(x){return cls.indexOf(x.gr)>-1});
   h+=dsTiles([["የተመደቡ ክፍሎች",cls.length],["ትምህርቶች",subs.length],["ተማሪዎች",mine.length],["አዲስ ቅሬታ",cmpl]]);
-  h+=dsBtns(ME&&ME.role==="director"?[["dv","📊 የውጤት ክትትል"],["tsd","📦 Transfer"],["rp","📝 ሪፖርት"],["ib","📥 መልዕክት"],["lv","🗓 ፈቃድ"]]:[["mk","📋 Marklist"],["mc","📚 Material"],["cp","📨 ቅሬታ"],["ib","📥 መልዕክት"],["lv","🗓 ፈቃድ"]]);
+  h+=dsBtns(ME&&ME.role==="director"?[["dv","📊 የውጤት ክትትል"],["tsd","📦 Transfer"],["cp","📨 ቅሬታ"],["rp","📝 ሪፖርት"],["ib","📥 መልዕክት"],["lv","🗓 ፈቃድ"]]:[["mk","📋 Marklist"],["mc","📚 Material"],["cp","📨 ቅሬታ"],["ib","📥 መልዕክት"],["lv","🗓 ፈቃድ"]]);
   var rows=[];cls.forEach(function(c){var L=S.filter(function(x){return x.gr===c});subs.forEach(function(sc){var sx=SUB.filter(function(y){return y[0]===sc})[0];if(sx&&subsOf(c).some(function(y){return y[0]===sc}))rows.push([c,snm(c,sc,sx[1]),L,sc])})});
   if(!(ME&&ME.role==="director"))h+='<h2 style="margin-top:6px">የውጤት አሞላል</h2>'+(rows.length?rows.slice(0,8).map(function(r){return dsBar(r[0]+" · "+r[1]+" · Sem I"+(SM&&SM["1"]===false?" 🔒":""),dsFill(r[2],r[3],"1"),r[2].length)+dsBar(r[0]+" · "+r[1]+" · Sem II"+(SM&&SM["2"]===false?" 🔒":""),dsFill(r[2],r[3],"2"),r[2].length,"b2")}).join("")+(rows.length>8?'<div class="msg" style="color:var(--mu)">… እና '+(rows.length-8)+' ተጨማሪ</div>':''):'<div class="msg">ክፍል ወይም ትምህርት አልተመደበልዎትም። Admin ያነጋግሩ።</div>');
  }
@@ -751,12 +752,14 @@ async function loadCbl(){var s=window.CBS,L=JSON.parse(localStorage.getItem("nx_
  for(var i=L.length-1;i>=0;i--){try{var d=await getDoc(doc(db,"complaints",L[i]));if(!d.exists())continue;var c=d.data();if(c.sid!==s.id)continue;
   h+='<div style="border-top:1px solid var(--bd);padding:8px 0"><small>ለ '+esc(c.toName)+' · '+new Date(c.at).toLocaleDateString()+'</small><br>'+esc(c.text)+'<br><b>'+(c.reply?'ምላሽ: '+esc(c.reply):'⏳ ገና አልተመለሰም')+'</b></div>'}catch(e){}}
  if($("cb_l"))$("cb_l").innerHTML=h}
-window.loadCp=async function(){if(!auth.currentUser)return;try{var q=isAdm?collection(db,"complaints"):query(collection(db,"complaints"),where("to","==",auth.currentUser.uid)),r=await getDocs(q),L=r.docs.map(function(d){return Object.assign({id:d.id},d.data())}).sort(function(a,b){return b.at-a.at});
+window.loadCp=async function(){if(!auth.currentUser)return;try{var q=isAdm?collection(db,"complaints"):query(collection(db,"complaints"),where("to","==",auth.currentUser.uid)),r=await getDocs(q),L=r.docs.map(function(d){return Object.assign({id:d.id},d.data())});
+ if(!isAdm&&ME&&ME.role==="director"){var r2=await getDocs(query(collection(db,"complaints"),where("to","==","admin")));r2.docs.forEach(function(d){if(!L.some(function(x){return x.id===d.id}))L.push(Object.assign({id:d.id},d.data()))})}
+ L.sort(function(a,b){return b.at-a.at});
  var n=L.filter(function(c){return!c.reply}).length;$("cc").textContent="("+n+" አዲስ)";
- $("cl2").innerHTML=L.map(function(c){return'<div style="border:1px solid var(--bd);border-radius:10px;padding:10px;margin:8px 0"><b>'+esc(c.sname)+'</b> ('+esc(c.cls)+') → '+esc(c.toName)+' · '+new Date(c.at).toLocaleDateString()+'<br>'+esc(c.text)+'<br>'+(c.reply?'<b>ምላሽ: '+esc(c.reply)+'</b>':'<textarea id="rp_'+c.id+'" rows="2" style="width:100%;padding:8px;margin-top:6px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit"></textarea><button class="btn" style="margin:4px 0 0;padding:6px 12px" data-c="'+c.id+'">ምላሽ ላክ</button>')+'</div>'}).join("")||'<div class="msg">ቅሬታ የለም።</div>'}
+ $("cl2").innerHTML=L.map(function(c){return'<div style="border:1px solid var(--bd);border-radius:10px;padding:10px;margin:8px 0"><b>'+esc(c.sname)+'</b> ('+esc(c.cls)+') → '+esc(c.toName)+' · '+new Date(c.at).toLocaleDateString()+'<br>'+esc(c.text)+'<br>'+(c.reply?'<b>ምላሽ'+(c.rby?' ('+esc(c.rby)+')':'')+': '+esc(c.reply)+'</b>':'<textarea id="rp_'+c.id+'" rows="2" style="width:100%;padding:8px;margin-top:6px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit"></textarea><button class="btn" style="margin:4px 0 0;padding:6px 12px" data-c="'+c.id+'">ምላሽ ላክ</button>')+'</div>'}).join("")||'<div class="msg">ቅሬታ የለም።</div>'}
  catch(e){$("cl2").innerHTML='<div class="msg">ስህተት: '+e.code+'</div>'}};
 $("cl2").onclick=async function(e){var id=e.target.getAttribute("data-c");if(!id)return;var t=$("rp_"+id).value.trim();if(!t)return;
- try{await updateDoc(doc(db,"complaints",id),{reply:t,status:"replied",rat:Date.now()});loadCp()}catch(x){alert("ስህተት: "+x.code)}};
+ try{await updateDoc(doc(db,"complaints",id),{reply:t,status:"replied",rat:Date.now(),rby:isAdm?"Admin":(ME&&ME.name||"")});loadCp()}catch(x){alert("ስህተት: "+x.code)}};
 
 window.tmpCards=async function(){var g=$("m_g").value.trim(),sem=$("m_q").value;if(!g){$("mm").textContent="ክፍል ያስገቡ።";return}$("mm").textContent="እየጫነ...";
  try{var q=await getDocs(query(collection(db,"marks"),where("cls","==",g),where("sem","==",sem))),by={},C=MC.concat([["fe","Final",30]]);
