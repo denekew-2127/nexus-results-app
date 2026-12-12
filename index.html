@@ -196,6 +196,8 @@ function snm(gr,k,def){var cn=(window.CNV!=null?window.CNV:(D&&D.cn))||{},o=cn[S
 function subsOf(gr,base,cs){base=base||SUB;cs=cs||(window.CSV!=null?window.CSV:(D&&D.cs))||{};var l=cs[gr]||cs[String(gr||"").trim()],r=(l&&l.length)?base.filter(function(x){return l.indexOf(x[0])>-1}):base;return r.map(function(x){var n=snm(gr,x[0],x[1]);return n===x[1]?x:[x[0],n,x[2]]})}
 var CMX={w1:5,t1:10,as:5,mi:20,w2:5,t2:10,qu:5,eb:10,fe:30};
 function dynO(s,sub,def){var ml=s.ml||{},os=[];["1","2"].forEach(function(z){var m=ml[sub+"_"+z];if(!m)return;var o=0,any=false;for(var k in CMX){if(m[k]!=null&&m[k]!==""){o+=CMX[k];any=true}}if(any)os.push(o)});return os.length?d1(os.reduce(function(p,q){return p+q},0)/os.length):def}
+function avD(c){var t=0;c.rows.forEach(function(r){t+=r.o});return c.rows.length?d1(t/c.rows.length):0}
+function avN(c){return c.rows.length?c.mark/c.rows.length:0}
 function calc(s){var t=0,m=0,L=subsOf(s.gr),rows=L.map(function(x){var a=+s.a[x[0]]||0,o=dynO(s,x[0],x[2]),sc=o>0?a/o*100:0;t+=sc;m+=a;return{n:x[1],a:a,o:o,sc:sc}});
  return{rows:rows,total:t,mark:m,avg:L.length?t/L.length:0}}
 function pct(s){var me=calc(s).total,n=D.s.length;if(n<2)return 100;var b=D.s.filter(function(o){return calc(o).total<me}).length;return b/(n-1)*100}
@@ -206,7 +208,7 @@ function look(){var q=$("rq").value.trim(),s=D.s.filter(function(x){return x.id=
 function card(s){var c=calc(s),ok=c.avg>=PM();
  return '<div class="card"><h2 style="text-align:center">Student Profile</h2><p style="text-align:center;font-weight:700;margin:6px 0 12px">'+esc(s.name)+'</p><div class="grid" style="gap:6px 12px">'+
  [["Registration Number",s.id],["Nationality","Ethiopian"],["Gender",s.g],["Zone",s.z],["Grade",s.gr],["Woreda",s.w],["Academic Year",s.y],["School","NEXUS"]].map(function(p,i){return '<div style="min-width:0;overflow-wrap:anywhere'+(i%2?';padding-left:28px':'')+'"><span style="font-size:12px;color:var(--mu)">'+p[0]+'</span><br><b>'+esc(p[1])+'</b></div>'}).join("")+
- '</div></div><div class="card"><h2>Result Summary</h2><div class="sum"><div><span>Total Score</span><b>'+d1(c.mark)+' <small style="font-weight:400;opacity:.8;font-size:.8em">/ '+c.rows.reduce(function(p,r){return p+r.o},0)+'</small></b></div><div><span>Mark</span><b>'+d1(c.mark)+'</b></div>'+(RV("p")?'<div><span>Percentile</span><b>'+r2(pct(s))+'</b></div>':'')+'<div><span>Average</span><b>'+d1(c.rows.length?c.mark/c.rows.length:0)+' <small style="font-weight:400;opacity:.8;font-size:.8em">/ '+d1(c.rows.length?c.rows.reduce(function(p,r){return p+r.o},0)/c.rows.length:0)+'</small></b></div>'+(RV("t")?'<div><span>Status</span><span class="badge '+(ok?"p":"f")+'">'+(ok?"✓ Passed":"Failed")+'</span></div>':'')+'</div></div>'+
+ '</div></div><div class="card"><h2>Result Summary</h2><div class="sum"><div><span>Total Score</span><b>'+d1(c.mark)+' <small style="font-weight:400;opacity:.8;font-size:.8em">/ '+c.rows.reduce(function(p,r){return p+r.o},0)+'</small></b></div><div><span>Mark</span><b>'+d1(c.mark)+'</b></div>'+(RV("p")?'<div><span>Percentile</span><b>'+r2(pct(s))+'</b></div>':'')+'<div><span>Average</span><b>'+d1(avN(c))+' <small style="font-weight:400;opacity:.8;font-size:.8em">/ '+avD(c)+'</small></b></div>'+(RV("t")?'<div><span>Status</span><span class="badge '+(ok?"p":"f")+'">'+(ok?"✓ Passed":"Failed")+'</span></div>':'')+'</div></div>'+
  '<div class="card"><h2>Subject Wise Results</h2><div class="tw"><table><tr><th>Subject</th><th>Score</th></tr>'+
  c.rows.map(function(r){return '<tr><td>'+r.n+'</td><td>'+d1(r.a)+' / '+r.o+'</td></tr>'}).join("")+'</table></div></div>'}
 function login(){if($("pin").value===D.pin){$("lg").classList.add("hide");$("tp").classList.remove("hide");$("lm").textContent="";draw()}else $("lm").textContent="PIN ትክክል አይደለም።"}
@@ -418,7 +420,7 @@ function top20(){$("tt20").innerHTML='<tr><th>#</th><th>Name</th><th>Grade</th><
 function topXl(){var A=[["Rank","Name","Grade","Total","Average"]];topL().forEach(function(s,i){var c=calc(s);A.push([i+1,s.name,s.gr,+r2(c.total),+r2(c.avg)])});
  var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(A),"Top 20");XLSX.writeFile(wb,"top20.xlsx")}
 var card0=card;card=function(s){var h=card0(s),ca="";
- var rk=(s.rk&&(RV("c")||RV("b")||RV("s")))?'<div class="card"><h2>Rank</h2><div class="sum">'+(RV("c")?'<div><span>Class Rank</span><b>'+s.rk+' / '+s.cn+'</b></div>':'')+'<div><span>Class</span><b>'+esc(s.gr)+'</b></div>'+(s.br?'<div><span>Branch</span><b>'+esc(s.br)+'</b></div>':'')+(s.rb&&RV("b")?'<div><span>Branch Rank</span><b>'+s.rb+' / '+s.nb+'</b></div>':'')+(s.ra&&RV("s")?'<div><span>School Rank</span><b>'+s.ra+' / '+s.na+'</b></div>':'')+'</div></div>':'';
+ var cr=!!(s.rk&&s._rp&&RV("c")),rk=(cr||(s.rb&&RV("b"))||(s.ra&&RV("s")))?'<div class="card"><h2>Rank</h2><div class="sum">'+(cr?'<div><span>Class Rank</span><b>'+s.rk+' / '+s.cn+'</b></div>':'')+'<div><span>Class</span><b>'+esc(s.gr)+'</b></div>'+(s.br?'<div><span>Branch</span><b>'+esc(s.br)+'</b></div>':'')+(s.rb&&RV("b")?'<div><span>Branch Rank</span><b>'+s.rb+' / '+s.nb+'</b></div>':'')+(s.ra&&RV("s")?'<div><span>School Rank</span><b>'+s.ra+' / '+s.na+'</b></div>':'')+'</div></div>':'';
  SUB.forEach(function(x){["1","2"].forEach(function(z){var m=s.ml&&s.ml[x[0]+"_"+z];if(!m)return;
   ca+='<tr><td>'+esc(snm(s.gr,x[0],x[1]))+' (S'+z+')</td>'+MC.map(function(c){return'<td>'+(m[c[0]]==null?"-":m[c[0]])+'</td>'}).join("")+'<td>'+(m.fe==null?"-":m.fe)+'</td></tr>'})});
  if(ca)ca='<div class="card"><h2>Continuous Assessment</h2><div class="tw"><table><tr><th>Subject</th>'+MC.map(function(c){return'<th>'+c[1]+'</th>'}).join("")+'<th>Final</th></tr>'+ca+'</table></div></div>';
@@ -558,7 +560,7 @@ window.look=async function(){var inp=$("rq"),q=inp.value.trim(),m=$("rm");$("res
   if(r[2].exists()){var cg=r[2].data();window.GSV=cg.gs;window.PMV=cg.pm;window.GVV=cg.gv;window.RCV=cg.rc;window.RVV=cg.rv}
   DIR=r[3].exists()?r[3].data().t:[];m.style.color="";
   if(!sd.exists()){fl.push(Date.now());try{localStorage.setItem("nx_fl",JSON.stringify(fl))}catch(e){}m.textContent="የምዝገባ ቁጥር «"+q+"» አልተገኘም። ቁጥሩን አረጋግጠው ደግመው ይሞክሩ፣ ወይም ትምህርት ቤቱን ይጠይቁ።";return}
-  try{localStorage.removeItem("nx_fl")}catch(e){}var st=sd.data();try{var rkd=await getDoc(doc(db,"ranks",sd.id));if(rkd.exists()){var rv=rkd.data();st.rk=rv.rk;st.cn=rv.cn}}catch(e){}m.textContent=(Object.keys(st.a||{}).length||Object.keys(st.ml||{}).length)?"":"ለ «"+st.name+"» ውጤት ገና አልታተመም።";
+  try{localStorage.removeItem("nx_fl")}catch(e){}var st=sd.data();try{var rkd=await getDoc(doc(db,"ranks",sd.id));if(rkd.exists()){var rv=rkd.data();st.rk=rv.rk;st.cn=rv.cn;st._rp=true}}catch(e){}m.textContent=(Object.keys(st.a||{}).length||Object.keys(st.ml||{}).length)?"":"ለ «"+st.name+"» ውጤት ገና አልታተመም።";
   var keep=SUB;if(r[1].exists())SUB=toSub(r[1].data());window.SUBV=SUB;window.CSV=r[1].exists()?(r[1].data().cs||{}):null;window.CNV=r[1].exists()?(r[1].data().cn||{}):null;
   try{$("res").innerHTML=card(st)+cbox();window.CBS=st;loadCbl();loadMat();loadNtS();$("res").scrollIntoView({behavior:"smooth"})}finally{SUB=keep}}
  catch(e){m.style.color="";m.textContent=(!navigator.onLine||(e&&e.code==="unavailable"))?"ኢንተርኔት የለም። ግንኙነትዎን አረጋግጠው ደግመው ይሞክሩ።":"ችግር ተፈጥሯል፤ ደግመው ይሞክሩ። ("+((e&&e.code)||"")+")"}};
@@ -644,7 +646,7 @@ function dashDraw(){var d=$("dsh");if(!d||!auth.currentUser)return;
   var m=S.filter(function(x){return/^m/i.test(x.g||"")}).length,f=S.filter(function(x){return/^f/i.test(x.g||"")}).length,byC={};
   S.forEach(function(x){(byC[x.gr]=byC[x.gr]||[]).push(x)});var cn=Object.keys(byC).sort(cmp);
   h+=dsTiles([["ጠቅላላ ተማሪ",S.length],["ወንድ / ሴት",m+" / "+f],["ክፍሎች",cn.length],["መምህራን",ST.length],["ቅርንጫፎች",BR.length],["አዲስ ቅሬታ",cmpl],["ፈቃድ በመጠባበቅ",dsNum("lvc",/\((\d+)/)]]);
-  h+=dsBtns([["mk","📋 Marklist"],["ad","🛡 Admin"],["lv","🗓 ፈቃድ"],["cp","📨 ቅሬታ"]]);
+  h+=dsBtns([["mk","📋 Marklist"],["tsd","📦 Transfer"],["ad","🛡 Admin"],["lv","🗓 ፈቃድ"],["cp","📨 ቅሬታ"]]);
   var mx=Math.max.apply(null,cn.map(function(c){return byC[c].length}).concat([1]));
   h+='<h2 style="margin-top:6px">ተማሪዎች በክፍል</h2>'+(cn.map(function(c){var n=byC[c].length,pc=Math.round(n/mx*100);return'<div style="font-size:13px;display:flex;justify-content:space-between"><span>'+esc(c)+'</span><b>'+n+'</b></div><div class="pb"><i style="width:'+pc+'%"></i></div>'}).join("")||'<div class="msg">ተማሪ የለም።</div>');
   try{var tp=topL().slice(0,3);if(tp.length)h+='<h2 style="margin-top:10px">🏆 ከፍተኛ 3</h2>'+tp.map(function(x,i){return'<div style="font-size:14px;padding:3px 0">'+(i+1)+'. <b>'+esc(x.name)+'</b> ('+esc(x.gr)+') — '+r2(calc(x).avg)+'</div>'}).join("")}catch(e){}
