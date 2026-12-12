@@ -194,7 +194,9 @@ function r2(n){return d1(n)}
 function d1(x){return Math.round((x+1e-9)*10)/10}
 function snm(gr,k,def){var cn=(window.CNV!=null?window.CNV:(D&&D.cn))||{},o=cn[String(gr||"").trim()];return(o&&o[k])?o[k]:def}
 function subsOf(gr,base,cs){base=base||SUB;cs=cs||(window.CSV!=null?window.CSV:(D&&D.cs))||{};var l=cs[gr]||cs[String(gr||"").trim()],r=(l&&l.length)?base.filter(function(x){return l.indexOf(x[0])>-1}):base;return r.map(function(x){var n=snm(gr,x[0],x[1]);return n===x[1]?x:[x[0],n,x[2]]})}
-function calc(s){var t=0,m=0,L=subsOf(s.gr),rows=L.map(function(x){var a=+s.a[x[0]]||0,sc=a/x[2]*100;t+=sc;m+=a;return{n:x[1],a:a,o:x[2],sc:sc}});
+var CMX={w1:5,t1:10,as:5,mi:20,w2:5,t2:10,qu:5,eb:10,fe:30};
+function dynO(s,sub,def){var ml=s.ml||{},os=[];["1","2"].forEach(function(z){var m=ml[sub+"_"+z];if(!m)return;var o=0,any=false;for(var k in CMX){if(m[k]!=null&&m[k]!==""){o+=CMX[k];any=true}}if(any)os.push(o)});return os.length?d1(os.reduce(function(p,q){return p+q},0)/os.length):def}
+function calc(s){var t=0,m=0,L=subsOf(s.gr),rows=L.map(function(x){var a=+s.a[x[0]]||0,o=dynO(s,x[0],x[2]),sc=o>0?a/o*100:0;t+=sc;m+=a;return{n:x[1],a:a,o:o,sc:sc}});
  return{rows:rows,total:t,mark:m,avg:L.length?t/L.length:0}}
 function pct(s){var me=calc(s).total,n=D.s.length;if(n<2)return 100;var b=D.s.filter(function(o){return calc(o).total<me}).length;return b/(n-1)*100}
 function tab(n){$("v1").classList.toggle("hide",n!=1);$("v2").classList.toggle("hide",n!=2);$("t1").className=n==1?"on":"";$("t2").className=n==2?"on":""}
@@ -556,7 +558,7 @@ window.look=async function(){var inp=$("rq"),q=inp.value.trim(),m=$("rm");$("res
   if(r[2].exists()){var cg=r[2].data();window.GSV=cg.gs;window.PMV=cg.pm;window.GVV=cg.gv;window.RCV=cg.rc;window.RVV=cg.rv}
   DIR=r[3].exists()?r[3].data().t:[];m.style.color="";
   if(!sd.exists()){fl.push(Date.now());try{localStorage.setItem("nx_fl",JSON.stringify(fl))}catch(e){}m.textContent="የምዝገባ ቁጥር «"+q+"» አልተገኘም። ቁጥሩን አረጋግጠው ደግመው ይሞክሩ፣ ወይም ትምህርት ቤቱን ይጠይቁ።";return}
-  try{localStorage.removeItem("nx_fl")}catch(e){}var st=sd.data();m.textContent=(Object.keys(st.a||{}).length||Object.keys(st.ml||{}).length)?"":"ለ «"+st.name+"» ውጤት ገና አልታተመም።";
+  try{localStorage.removeItem("nx_fl")}catch(e){}var st=sd.data();try{var rkd=await getDoc(doc(db,"ranks",sd.id));if(rkd.exists()){var rv=rkd.data();st.rk=rv.rk;st.cn=rv.cn}}catch(e){}m.textContent=(Object.keys(st.a||{}).length||Object.keys(st.ml||{}).length)?"":"ለ «"+st.name+"» ውጤት ገና አልታተመም።";
   var keep=SUB;if(r[1].exists())SUB=toSub(r[1].data());window.SUBV=SUB;window.CSV=r[1].exists()?(r[1].data().cs||{}):null;window.CNV=r[1].exists()?(r[1].data().cn||{}):null;
   try{$("res").innerHTML=card(st)+cbox();window.CBS=st;loadCbl();loadMat();loadNtS();$("res").scrollIntoView({behavior:"smooth"})}finally{SUB=keep}}
  catch(e){m.style.color="";m.textContent=(!navigator.onLine||(e&&e.code==="unavailable"))?"ኢንተርኔት የለም። ግንኙነትዎን አረጋግጠው ደግመው ይሞክሩ።":"ችግር ተፈጥሯል፤ ደግመው ይሞክሩ። ("+((e&&e.code)||"")+")"}};
@@ -1019,7 +1021,7 @@ function tsDirDraw(){var b=$("tsd_b");if(!b)return;[].slice.call(b.querySelector
   var opts=HR.slice().sort(function(a,z){return((z.cls||[]).indexOf(c)>-1)-((a.cls||[]).indexOf(c)>-1)||String(a.name).localeCompare(String(z.name))}).map(function(t){return'<option value="'+esc(t.id)+'"'+(H&&H.to===t.id?' selected':'')+'>'+esc(t.name||t.email||"")+((t.cls||[]).indexOf(c)>-1?' ★':'')+'</option>'}).join("");
   h+='<div style="border-top:1px solid var(--bd);padding-top:8px;margin-top:4px"><label>Homeroom መምህር (★ = የዚህ ክፍል)</label><select data-hs="'+esc(c)+'">'+(opts||'<option value="">— Homeroom መምህር አልተመዘገበም —</option>')+'</select>'+
    '<button class="btn" style="margin:6px 6px 0 0" data-hsend="'+esc(c)+'"'+(okN&&opts?'':' disabled')+'>📨 የተረጋገጡትን ('+okN+') ወደ Homeroom ላክ</button>'+
-   (H&&H.st==="done"?'<button class="btn g" style="margin:6px 6px 0 0" data-hv="'+esc(H.id)+'">👁 Transfer sheet</button><button class="btn g" style="margin:6px 0 0" data-hx="'+esc(H.id)+'">⬇ Excel</button>':'')+'</div></details>'});
+   (H&&H.st==="done"?'<button class="btn g" style="margin:6px 6px 0 0" data-hv="'+esc(H.id)+'">👁 Transfer sheet</button><button class="btn g" style="margin:6px 6px 0 0" data-hx="'+esc(H.id)+'">⬇ Excel</button><button class="btn" style="margin:6px 0 0" data-hp="'+esc(H.id)+'">📣 ደረጃ ለተማሪዎች አትም</button><div class="msg" id="hp_m"></div>':'')+'</div></details>'});
  if(!cls.length)h+='<div class="msg">ክፍል የለም።</div>';b.innerHTML=h}
 function tsFind(id){return TS.filter(function(t){return t.id===id})[0]}
 $("tsd_b").addEventListener("change",function(e){if(e.target.id==="tsd_sem"){TSDSEM=e.target.value;tsDirDraw()}else if(e.target.id==="tsd_k"){TSDK=e.target.value;tsDirDraw()}});
@@ -1040,7 +1042,10 @@ $("tsd_b").addEventListener("click",async function(e){var t=e.target,a=function(
   try{await setDoc(doc(db,"transfers",id),H);H.id=id;TS=TS.filter(function(x){return x.id!==id}).concat([H]);tsDirDraw();
    addDoc(collection(db,"inbox"),{from:auth.currentUser.uid,to:tt.id,toName:tt.name||"",text:("📦 የ"+c+" "+tsKL(k)+" (Sem "+tsSem(sem)+") transfer sheet ተልኮልዎታል — "+OK.length+" ትምህርት። «Transfer sheet (Homeroom)» ክፍል ላይ ይስሩና ይመልሱ።").slice(0,480),at:Date.now()}).catch(function(){});alert("✓ ተልኳል")}catch(x){alert(tsErr(x))}return}
  if(a("data-hv")!=null&&(d=tsFind(a("data-hv")))){tsModal(tsSheetHtml(d));return}
- if(a("data-hx")!=null&&(d=tsFind(a("data-hx")))){tsXl(d);return}});
+ if(a("data-hx")!=null&&(d=tsFind(a("data-hx")))){tsXl(d);return}
+ if(a("data-hp")!=null&&(d=tsFind(a("data-hp")))){var RW=(d.rows||[]).filter(function(r){return r.r&&r.i}),NN=RW.length,mm=$("hp_m");if(!NN){alert("በዚህ Transfer sheet ደረጃ የተሰጠው ተማሪ የለም።");return}
+  if(!confirm(d.cls+" — "+tsKL(d.k)+" (Sem "+tsSem(d.sem)+")\n"+NN+" ተማሪ ደረጃ (Class Rank) ለተማሪዎች online እንዲታይ ይታተም? (ከዚህ በፊት የነበረውን ደረጃ ይተካል)"))return;
+  if(mm)mm.textContent="እየታተመ...";try{var wb=writeBatch(db),now=Date.now();RW.forEach(function(r){wb.set(doc(db,"ranks",r.i),{rk:r.r,cn:NN,k:d.k||"s",sem:d.sem,cls:d.cls,at:now})});await wb.commit();if(mm)mm.textContent="✓ "+NN+" ተማሪ ደረጃ ታትሟል — ተማሪዎች online ከ Transfer sheet ጋር እኩል ያያሉ።"}catch(x){if(mm)mm.textContent="ስህተት: "+(x&&x.code||x)}return}});
 
 /* --- shared: render / export a finished combined sheet --- */
 function tsSheetHtml(H){var R=H.rows||[],mx=(TSK[H.k]||TSK.s).max,h='<h2 style="margin-top:0">'+esc(H.cls)+' — Transfer sheet</h2><small>'+tsKL(H.k)+' · Sem '+tsSem(H.sem)+' · Homeroom: '+esc(H.toName||"")+(H.doneAt?' · '+new Date(H.doneAt).toLocaleString():'')+'</small>';
@@ -1074,7 +1079,7 @@ $("tsh_b").addEventListener("click",async function(e){var i=e.target.getAttribut
 var RCPH=["በጣም ጥሩ ውጤት ነው፤ እንዲቀጥል!","ጥሩ ውጤት ነው፤ ተጨማሪ ጥረት ያድርግ።","መካከለኛ ውጤት ነው፤ በበለጠ መጣር ያስፈልጋል።","ውጤቱ ዝቅ ብሏል፤ ለቀጣይ ማሻሻል አለበት።","ልዩ ክትትልና የወላጅ ድጋፍ ያስፈልጋል።"];
 function rcAuto(p){return p>=90?RCPH[0]:p>=75?RCPH[1]:p>=50?RCPH[2]:p>=35?RCPH[3]:RCPH[4]}
 function rcAvgOf(r){var c=r.v.filter(function(x){return x!=null}).length;return c?d1(r.t/c):null}
-function rc2Card(H,r,N,cm,ds,yr){var mx=(TSK[H.k]||TSK.s).max,subs=H.subs,n=subs.length,half=Math.ceil(n/2),av=rcAvgOf(r),
+function rc2Card(H,r,N,cm,ds,yr,sr){var mx=(TSK[H.k]||TSK.s).max,subs=H.subs,n=subs.length,half=Math.ceil(n/2),av=rcAvgOf(r),
  cell=function(i){var q=subs[i];if(!q)return'<td></td><td></td>';var v=r.v[i];return'<td style="text-align:left;padding:.8mm 1.5mm">'+esc(q.n)+'</td><td style="text-align:center;font-weight:700;padding:.8mm 1.5mm">'+(v==null?"–":v)+'</td>'},tr="";
  for(var i=0;i<half;i++)tr+='<tr>'+cell(i)+cell(i+half)+'</tr>';
  var bx=function(l,v){return'<div style="flex:1;border:1.2px solid #1e3a8a;border-radius:2mm;text-align:center;padding:1mm;background:#eef2ff;-webkit-print-color-adjust:exact;print-color-adjust:exact"><div style="font-size:8.5px;color:#334">'+l+'</div><div style="font-size:15px;font-weight:800;color:#1e3a8a">'+v+'</div></div>'},
@@ -1084,13 +1089,13 @@ function rc2Card(H,r,N,cm,ds,yr){var mx=(TSK[H.k]||TSK.s).max,subs=H.subs,n=subs
  +'<div style="display:grid;grid-template-columns:2.2fr 1.3fr 1fr .8fr;gap:.6mm 3mm;font-size:10px;margin-bottom:1.4mm"><div><span style="color:#555">Name</span><br><b style="font-size:11.5px">'+esc(r.n)+'</b></div><div><span style="color:#555">ID</span><br><b>'+esc(r.i)+'</b></div><div><span style="color:#555">Class</span><br><b>'+esc(H.cls)+'</b></div><div><span style="color:#555">Sex</span><br><b>'+esc(r.g||"")+'</b></div></div>'
  +'<div style="font-size:9px;color:#334;margin-bottom:.8mm">'+esc(tsKL(H.k))+' · Semester '+tsSem(H.sem)+(yr?' · Academic Year '+esc(yr):'')+' · Each subject out of <b>'+mx+'</b></div>'
  +'<table style="width:100%;border-collapse:collapse;font-size:10px" border="1" bordercolor="#1e3a8a"><tr style="background:#dbe4ff;-webkit-print-color-adjust:exact;print-color-adjust:exact"><th style="text-align:left;padding:.8mm 1.5mm">Subject</th><th>Score /'+mx+'</th><th style="text-align:left;padding:.8mm 1.5mm">Subject</th><th>Score /'+mx+'</th></tr>'+tr+'</table>'
- +'<div style="display:flex;gap:2mm;margin-top:1.6mm">'+bx("Total / ድምር (/"+(mx*n)+")",r.t)+bx("Average / አማካይ (/"+mx+")",av==null?"–":av)+bx("Class Rank / ደረጃ",r.r?r.r+' <span style="font-size:10px;font-weight:600">/ '+N+'</span>':"–")+'</div>'
+ +'<div style="display:flex;gap:2mm;margin-top:1.6mm">'+bx("Total / ድምር (/"+(mx*n)+")",r.t)+bx("Average / አማካይ (/"+mx+")",av==null?"–":av)+(sr?bx("Class Rank / ደረጃ",r.r?r.r+' <span style="font-size:10px;font-weight:600">/ '+N+'</span>':"–"):"")+'</div>'
  +'<div style="margin-top:1.6mm;border:1px solid #444;border-radius:2mm;padding:1.2mm 2mm;min-height:13mm;font-size:10px"><b>የክፍል መምህር አስተያየት / Homeroom Teacher\'s Comment:</b> <span style="font-size:10.5px">'+esc(cm||"")+'</span><div style="text-align:right;margin-top:1mm;font-size:9px">Homeroom Teacher: <b>'+esc(ME&&ME.name||"")+'</b> &nbsp; Signature: ____________</div></div>'
  +'<div style="margin-top:1.6mm;border:1px solid #444;border-radius:2mm;padding:1.2mm 2mm;font-size:10px"><b>የወላጅ ምላሽ / Parent\'s Response:</b>'+line+line+'<div style="font-size:9px;margin-top:.8mm">Parent Name: ______________ &nbsp; Signature: ____________ &nbsp; Date: ________</div></div>'
  +'<div style="margin-top:1.8mm;font-size:10px;display:flex;justify-content:space-between"><span>Director: ______________________</span><span>Signature: ______________</span><span>Date: __________</span></div></div>'}
-function rc2Print(H,rows,cms){var N=rows.filter(function(r){return r.r}).length,d=new Date(),ds=d.getDate()+"/"+(d.getMonth()+1)+"/"+d.getFullYear(),
+function rc2Print(H,rows,cms,sr){var N=rows.filter(function(r){return r.r}).length,d=new Date(),ds=d.getDate()+"/"+(d.getMonth()+1)+"/"+d.getFullYear(),
  st0=D.s.filter(function(x){return x.gr===H.cls&&x.y})[0],yr=st0?st0.y:(($("f_y")&&$("f_y").value)||""),h="";
- for(var i=0;i<rows.length;i+=2)h+='<div class="rcpg">'+rc2Card(H,rows[i],N,cms[rows[i].i],ds,yr)+(rows[i+1]?rc2Card(H,rows[i+1],N,cms[rows[i+1].i],ds,yr):'')+'</div>';
+ for(var i=0;i<rows.length;i+=2)h+='<div class="rcpg">'+rc2Card(H,rows[i],N,cms[rows[i].i],ds,yr,sr)+(rows[i+1]?rc2Card(H,rows[i+1],N,cms[rows[i+1].i],ds,yr,sr):'')+'</div>';
  var st=document.createElement("style");st.id="rc2css";st.textContent="@page{size:A4;margin:8mm}.rc2{box-sizing:border-box;height:136mm;width:100%;padding:3mm 5mm;border:1.6px solid #1e3a8a;border-radius:3mm;color:#000;background:#fff;font:10px/1.25 system-ui,sans-serif;overflow:hidden;break-inside:avoid;margin-bottom:3mm}.rcpg{break-after:page;page-break-after:always}.rcpg:last-child{break-after:auto;page-break-after:auto}";document.head.appendChild(st);
  $("idp").innerHTML=h;document.body.classList.add("pid");
  window.onafterprint=function(){document.body.classList.remove("pid");var e=$("rc2css");if(e)e.remove()};window.print()}
@@ -1099,7 +1104,7 @@ function rcOpen(H){if(!(ME&&ME.pr===true)){alert("Report Card ለማተም Admin
  var rows=tsCompute(H),key="nxrc_"+H.id,cms={};try{cms=JSON.parse(localStorage.getItem(key)||"{}")}catch(e){}
  var N=rows.filter(function(r){return r.r}).length,mx=(TSK[H.k]||TSK.s).max;
  tsModal('<h2 style="margin-top:0">🪪 Report Card — '+esc(H.cls)+'</h2><small>'+esc(tsKL(H.k))+' · Sem '+tsSem(H.sem)+' · '+rows.length+' ተማሪ · በአንድ ገጽ 2 ካርድ (ግማሽ A4)</small>'
-  +'<div style="margin:8px 0"><label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="rc_all" checked style="width:auto"> ሁሉንም ምረጥ</label> <button class="btn g" id="rc_auto" style="margin:0 0 0 8px">✨ ባዶ አስተያየቶችን በራስ ሙላ</button></div>'
+  +'<div style="margin:8px 0"><label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="rc_all" checked style="width:auto"> ሁሉንም ምረጥ</label> <button class="btn g" id="rc_auto" style="margin:0 0 0 8px">✨ ባዶ አስተያየቶችን በራስ ሙላ</button></div><div style="margin:6px 0"><label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="rc_rk" style="width:auto" checked> 🏅 ደረጃ (Rank) በካርዱ ላይ አሳይ</label></div>'
   +'<div id="rc_l" style="max-height:48vh;overflow:auto">'+rows.map(function(r,i){var av=rcAvgOf(r);return'<div data-i="'+esc(r.i)+'" style="border:1px solid var(--bd);border-radius:8px;padding:6px;margin:4px 0"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-sel style="width:auto" checked> <b>'+esc(r.n)+'</b></label><small>Total '+r.t+' · Avg '+(av==null?"–":av)+' / '+mx+' · Rank '+(r.r?r.r+"/"+N:"–")+'</small><select data-ps style="margin-top:4px"><option value="">— ዝግጁ አስተያየት —</option>'+RCPH.map(function(p){return'<option>'+esc(p)+'</option>'}).join("")+'</select><textarea data-cm rows="2" maxlength="200" placeholder="አስተያየት ይጻፉ..." style="width:100%;margin-top:4px">'+esc(cms[r.i]||"")+'</textarea></div>'}).join("")+'</div>'
   +'<div style="margin-top:8px"><button class="btn" id="rc_p">🖨 የተመረጡትን አትም (<span id="rc_n">'+rows.length+'</span>)</button></div><div class="msg" id="rc_m"></div>');
  var L=$("rc_l"),save=function(){var o={};[].slice.call(L.querySelectorAll("[data-i]")).forEach(function(d){o[d.getAttribute("data-i")]=d.querySelector("[data-cm]").value});try{localStorage.setItem(key,JSON.stringify(o))}catch(e){}},
@@ -1110,7 +1115,7 @@ function rcOpen(H){if(!(ME&&ME.pr===true)){alert("Report Card ለማተም Admin
  $("rc_auto").onclick=function(){rows.forEach(function(r){var d=L.querySelector('[data-i="'+(window.CSS&&CSS.escape?CSS.escape(r.i):r.i)+'"]'),t=d&&d.querySelector("[data-cm]"),av=rcAvgOf(r);if(t&&!t.value.trim()&&av!=null)t.value=rcAuto(av/mx*100)});save()};
  $("rc_p").onclick=function(){var sel=[],cm={};[].slice.call(L.querySelectorAll("[data-i]")).forEach(function(d){cm[d.getAttribute("data-i")]=d.querySelector("[data-cm]").value.trim();if(d.querySelector("[data-sel]").checked)sel.push(d.getAttribute("data-i"))});
   if(!sel.length){$("rc_m").textContent="ተማሪ ይምረጡ።";return}
-  rc2Print(H,rows.filter(function(r){return sel.indexOf(r.i)>-1}),cm)}}
+  rc2Print(H,rows.filter(function(r){return sel.indexOf(r.i)>-1}),cm,$("rc_rk").checked)}}
 $("tsh_b").addEventListener("click",function(e){var i=e.target.getAttribute&&e.target.getAttribute("data-rcb"),H=i!=null&&TSH[i];if(H)rcOpen(H)});
 window.tsLoad=function(){tsTeacher();tsDir();tsHr()};
 </script>
