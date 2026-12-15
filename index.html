@@ -84,6 +84,12 @@ body.prp *{visibility:hidden}body.prp #rp,body.prp #rp *{visibility:visible}body
 .tl.g div:nth-child(7n+1){background:linear-gradient(135deg,#1d6bff,#0b49c9)}.tl.g div:nth-child(7n+2){background:linear-gradient(135deg,#10b981,#059669)}.tl.g div:nth-child(7n+3){background:linear-gradient(135deg,#8b5cf6,#6d28d9)}.tl.g div:nth-child(7n+4){background:linear-gradient(135deg,#fbbf24,#f97316)}.tl.g div:nth-child(7n+5){background:linear-gradient(135deg,#06b6d4,#0e7490)}.tl.g div:nth-child(7n+6){background:linear-gradient(135deg,#ef4444,#be123c)}.tl.g div:nth-child(7n){background:linear-gradient(135deg,#6366f1,#4338ca)}
 @media(min-width:900px){.tl.g{grid-template-columns:repeat(4,1fr)}}
 .cht{display:flex;align-items:flex-end;gap:10px;height:185px;padding:8px 4px 0;overflow-x:auto}.cht div{flex:1;min-width:38px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}.cht i{display:block;width:70%;max-width:34px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#1d6bff,#0b49c9)}.cht b{font-size:11px;margin-bottom:3px;color:var(--mu)}.cht span{display:block;width:100%;padding-top:5px;border-top:1px solid var(--bd);text-align:center;font-size:11px;color:var(--mu);white-space:nowrap}
+.evr{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--bd);font-size:14px;line-height:1.25}.evr:last-child{border-bottom:0}.evr div{flex:1;min-width:0}.evr small{color:var(--mu)}.evr.old{opacity:.5}
+.evd{flex:none;width:44px;text-align:center;border-radius:10px;background:#e8f0ff;color:#1d4ed8;font-weight:800;padding:4px 0;line-height:1.1}.evd b{display:block;font-size:10px;letter-spacing:.05em}.evd span{font-size:17px}
+.ico{flex:none;width:34px;height:34px;border-radius:50%;background:#e8f0ff;display:flex;align-items:center;justify-content:center;font-size:16px}.evx{border:0;background:transparent;color:#ef4444;font-size:18px;cursor:pointer;padding:2px 6px}
+.evf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.evf input{margin:0;width:100%;box-sizing:border-box}.evf .w{grid-column:1/-1}
+.fcn{padding:10px 12px;border-radius:12px;background:var(--bg);border-left:4px solid #ffc400;margin:8px 0}.fcn b{font-size:15px}.fcn p{margin:6px 0;white-space:pre-wrap;font-size:14px;line-height:1.4}.fcn small{color:var(--mu)}.fcn .nw{background:#ef4444;color:#fff;border-radius:999px;font-size:10px;font-weight:800;padding:2px 7px;margin-left:6px;vertical-align:middle}
+.fcf textarea{width:100%;box-sizing:border-box;min-height:110px}
 .tps{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--bg);margin:6px 0}.tps em{font-style:normal;font-weight:800;color:var(--pr);width:20px}.tps div{flex:1;font-size:14px;line-height:1.2}.tps small{color:var(--mu)}.tps u{text-decoration:none;font-weight:800;font-size:13px;padding:3px 10px;border-radius:999px;background:#d1fae5;color:#065f46}
 </style><script>
 /* on-screen error banner + offline notice */
@@ -626,7 +632,7 @@ async function startApp0(){
   document.body.classList.toggle("tch",!isAdm);mlFill();if(ME)$("m_t").value=ME.name;loadCp();loadInbox();loadRp();loadMc();loadLv();loadDc();loadDp();loadNt();if(isAdm){$("ad").classList.remove("hide");loadAd()}else $("ad").classList.add("hide");dashDraw();showWel();dvLoad();if(window.tsLoad)tsLoad();
   try{if(sessionStorage.getItem("nx_pick")){sessionStorage.removeItem("nx_pick");var cx=JSON.parse(localStorage.getItem("nx_ctx")||"null");if(cx){if(cx.g){$("m_g").value=cx.g;if($("m_gs"))$("m_gs").value=cx.g}if(cx.s)$("m_s").value=cx.s;if(cx.q)$("m_q").value=cx.q;window.mlOpen().then(function(){$("mm").textContent="ገጹ ስለታደሰ ፋይሉን አንድ ጊዜ እንደገና ይምረጡ።"})}}}catch(e){}}
  catch(e){STARTED=false;$("lm").textContent="ዳታ ማንበብ አልተሳካም: "+e.code}}
-var out0=window.out;window.out=function(){out0();STARTED=false;NAVI=[];EV=null;ACT=null;XLD=false;try{nvClose();var nf=$("nvbar"),ns=$("nvside");if(nf)nf.remove();if(ns)ns.remove();document.body.classList.remove("hasnav")}catch(e){}try{sessionStorage.removeItem("nx_wel")}catch(e){}$("wel").classList.add("hide");try{sessionStorage.removeItem("nx_pick")}catch(e){}$("ad").classList.add("hide");signOut(auth)};
+var out0=window.out;window.out=function(){out0();STARTED=false;NAVI=[];EV=null;ACT=null;XLD=false;FC=null;FXL=false;try{nvClose();var nf=$("nvbar"),ns=$("nvside");if(nf)nf.remove();if(ns)ns.remove();document.body.classList.remove("hasnav")}catch(e){}try{sessionStorage.removeItem("nx_wel")}catch(e){}$("wel").classList.add("hide");try{sessionStorage.removeItem("nx_pick")}catch(e){}$("ad").classList.add("hide");signOut(auth)};
 window.chPin=function(){sendPasswordResetEmail(auth,auth.currentUser.email).then(function(){alert("የይለፍ ቃል መቀየሪያ ኢሜይል ተልኳል")}).catch(function(e){alert(e.code)})};
 
 var ADMIN="denekewbamlaku2127@gmail.com",BR=[],ST=[],AD=[];
@@ -672,6 +678,13 @@ function dsNum(id,re){var t=($(id)||{}).textContent||"",m=re.exec(t);return m?+m
 function dsFill(L,sub,sem){var n=0;L.forEach(function(x){var m=x.ml&&x.ml[sub+"_"+sem];if(m&&Object.keys(m).length)n++});return n}
 function dsBar(label,n,t,cls){var p=t?Math.round(n/t*100):0;return'<div style="font-size:13px;display:flex;justify-content:space-between;gap:8px"><span>'+esc(label)+'</span><b>'+n+'/'+t+' ('+p+'%)</b></div><div class="pb"><i'+(cls?' class="'+cls+'"':'')+' style="width:'+p+'%"></i></div>'}
 function dsTiles(a){return'<div class="tl g">'+a.map(function(x){return'<div><b>'+x[1]+'</b><span>'+x[0]+'</span></div>'}).join("")+'</div>'}
+var FC=null,FXL=false;
+async function dashFocus(){try{FC=(await getDocs(collection(db,"focus"))).docs.map(function(d){return Object.assign({id:d.id},d.data())}).sort(function(a,b){return b.at-a.at}).slice(0,6)}catch(e){FC=[]}dashDraw()}
+function dsFocus(){if(!FXL){FXL=true;dashFocus()}
+ var can=evOk(),h='<div class="card" id="fc" style="margin:12px 0 0"><h2 style="margin-top:0">📌 የሳምንቱ የትኩረት ነጥቦች <button class="btn g" style="margin:0;padding:4px 10px;float:right;font-size:12px" data-fcrf="1">🔄</button></h2>';
+ h+=FC===null?'<div class="msg">እየጫነ...</div>':(FC.map(function(x){var nw=Date.now()-x.at<7*864e5,mine=isAdm||(auth.currentUser&&x.by===auth.currentUser.uid);return'<div class="fcn"><b>'+esc(x.title||"የሳምንቱ ትኩረት")+'</b>'+(nw?'<span class="nw">NEW</span>':'')+'<p>'+esc(x.text||"")+'</p><small>'+esc(x.byName||"")+' · '+new Date(x.at).toLocaleDateString()+'</small>'+(mine?' <button class="evx" data-fcdel="'+esc(x.id)+'" aria-label="ሰርዝ">✕</button>':'')+'</div>'}).join("")||'<div class="msg">እስካሁን የተላከ የለም።</div>');
+ if(can)h+='<div class="fcf" style="margin-top:10px"><input id="fc_t" maxlength="80" placeholder="ርዕስ (ለምሳሌ ሳምንት 12 — Dec 14–18)" style="width:100%;box-sizing:border-box"><textarea id="fc_x" maxlength="1800" placeholder="የሳምንቱን የትኩረት ነጥቦች በዝርዝር ይጻፉ።&#10;1. Communication book መጻፍ&#10;2. Worksheet 2 መስጠት"></textarea><button class="btn" data-fcadd="1">📤 ለመምህራን ላክ</button><div class="msg" id="fc_m"></div></div>';
+ return h+'</div>'}
 var EV=null,ACT=null,XLD=false;
 function evOk(){return isAdm||(ME&&ME.role==="director")}
 function ago(t){var m=Math.max(0,Math.round((Date.now()-t)/60000));if(m<1)return"አሁን";if(m<60)return"ከ"+m+" ደቂቃ በፊት";var h=Math.round(m/60);if(h<24)return"ከ"+h+" ሰዓት በፊት";return"ከ"+Math.round(h/24)+" ቀን በፊት"}
@@ -696,7 +709,12 @@ function nvClick(e,o){var t=e.target,g=t.closest&&t.closest("[data-nv]");if(g){n
 window.nvOpen=function(){var o=$("nvo");if(!o){o=document.createElement("div");o.id="nvo";o.className="nvo";o.addEventListener("click",function(e){if(nvClick(e,o))return;var t=e.target;if(t===o||(t.closest&&t.closest(".nvx")))nvClose()});document.body.appendChild(o)}
  o.innerHTML='<aside class="nvd" role="dialog">'+nvMenu(true)+'</aside>';o.classList.add("on");document.body.style.overflow="hidden"};
 window.nvClose=function(){var o=$("nvo");if(o)o.classList.remove("on");document.body.style.overflow=""};
-document.addEventListener("click",async function(e){var t=e.target,g=t.closest&&t.closest("#dsh");if(!g)return;var add=t.closest("[data-evadd]"),del=t.closest("[data-evdel]"),rf=t.closest("[data-actrf]");
+document.addEventListener("click",async function(e){var t=e.target,g=t.closest&&t.closest("#dsh");if(!g)return;
+ var fa=t.closest("[data-fcadd]"),fd=t.closest("[data-fcdel]"),fr=t.closest("[data-fcrf]");
+ if(fr){FC=null;FXL=false;dashDraw();return}
+ if(fa&&evOk()){var ft=($("fc_t").value||"").trim(),fx=($("fc_x").value||"").trim(),fm=$("fc_m");if(!fx){if(fm)fm.textContent="ዝርዝሩን ይጻፉ።";return}
+  try{await addDoc(collection(db,"focus"),{title:ft.slice(0,80),text:fx.slice(0,1800),by:auth.currentUser.uid,byName:nvName(),at:Date.now()});FC=null;FXL=false;dashDraw()}catch(er){if(fm)fm.textContent="ስህተት: "+(er&&er.code||er)+(er&&er.code==="permission-denied"?" (Rules ገና አልታተሙም)":"")}return}
+ if(fd){if(!confirm("ይህ ይሰረዝ?"))return;try{await deleteDoc(doc(db,"focus",fd.getAttribute("data-fcdel")));FC=null;FXL=false;dashDraw()}catch(er){alert("ስህተት: "+(er&&er.code||er))}return}var add=t.closest("[data-evadd]"),del=t.closest("[data-evdel]"),rf=t.closest("[data-actrf]");
  if(rf){ACT=null;XLD=false;dashDraw();return}
  if(add&&evOk()){var ti=($("ev_t").value||"").trim(),dt=$("ev_d").value,tm=($("ev_m").value||"").trim(),x=$("ev_x");if(!ti||!dt){if(x)x.textContent="ስም እና ቀን ያስገቡ።";return}
   var nl=(EV||[]).concat([{id:Date.now(),t:ti.slice(0,80),d:dt,tm:tm.slice(0,30)}]);try{await setDoc(doc(db,"events","list"),{list:nl});EV=nl;dashDraw()}catch(er){if(x)x.textContent="ስህተት: "+(er&&er.code||er)}return}
@@ -727,7 +745,7 @@ function dashDraw(){var d=$("dsh");if(!d||!auth.currentUser)return;
   var m=S.filter(function(x){return/^m/i.test(x.g||"")}).length,f=S.filter(function(x){return/^f/i.test(x.g||"")}).length,byC={};
   S.forEach(function(x){(byC[x.gr]=byC[x.gr]||[]).push(x)});var cn=Object.keys(byC).sort(cmp);
   h+=dsTiles([["ጠቅላላ ተማሪ",S.length],["ወንድ / ሴት",m+" / "+f],["ክፍሎች",cn.length],["መምህራን",ST.length],["ቅርንጫፎች",BR.length],["አዲስ ቅሬታ",cmpl],["ፈቃድ በመጠባበቅ",dsNum("lvc",/\((\d+)/)]]);
-  h+=dsBtns([["mk","📋 Marklist"],["tsd","📦 Transfer"],["ad","🛡 Admin"],["lv","🗓 ፈቃድ"],["cp","📨 ቅሬታ"]]);
+  h+=dsBtns([["mk","📋 Marklist"],["fc","📌 የሳምንቱ ትኩረት"],["tsd","📦 Transfer"],["ad","🛡 Admin"],["lv","🗓 ፈቃድ"],["cp","📨 ቅሬታ"]]);
   try{var cv=cn.map(function(c){var L=byC[c].filter(function(x){return Object.keys(x.a||{}).length}),t=0;L.forEach(function(x){t+=calc(x).avg});return[c,L.length?t/L.length:0]});if(cv.some(function(x){return x[1]>0}))h+='<div class="card" style="margin:12px 0 0"><h2 style="margin-top:0">📊 Academic Performance <small style="font-weight:400;color:var(--mu)">(አማካይ % በክፍል)</small></h2><div class="cht">'+cv.map(function(x){return'<div><b>'+d1(x[1])+'</b><i style="height:'+Math.max(2,Math.round(x[1]*1.15))+'px"></i><span>'+esc(x[0].replace(/^Grade\s*/i,""))+'</span></div>'}).join("")+'</div></div>'}catch(e){}
   var mx=Math.max.apply(null,cn.map(function(c){return byC[c].length}).concat([1]));
   h+='<h2 style="margin-top:6px">ተማሪዎች በክፍል</h2>'+(cn.map(function(c){var n=byC[c].length,pc=Math.round(n/mx*100);return'<div style="font-size:13px;display:flex;justify-content:space-between"><span>'+esc(c)+'</span><b>'+n+'</b></div><div class="pb"><i style="width:'+pc+'%"></i></div>'}).join("")||'<div class="msg">ተማሪ የለም።</div>');
@@ -735,11 +753,11 @@ function dashDraw(){var d=$("dsh");if(!d||!auth.currentUser)return;
  }else{
   var cls=(ME&&ME.cls)||[],subs=(ME&&ME.sub)||[],mine=S.filter(function(x){return cls.indexOf(x.gr)>-1});
   h+=dsTiles([["የተመደቡ ክፍሎች",cls.length],["ትምህርቶች",subs.length],["ተማሪዎች",mine.length],["አዲስ ቅሬታ",cmpl]]);
-  h+=dsBtns(ME&&ME.role==="director"?[["dv","📊 የውጤት ክትትል"],["tsd","📦 Transfer"],["cp","📨 ቅሬታ"],["rp","📝 ሪፖርት"],["ib","📥 መልዕክት"],["lv","🗓 ፈቃድ"]]:[["mk","📋 Marklist"],["mc","📚 Material"],["cp","📨 ቅሬታ"],["ib","📥 መልዕክት"],["lv","🗓 ፈቃድ"]]);
+  h+=dsBtns(ME&&ME.role==="director"?[["dv","📊 የውጤት ክትትል"],["fc","📌 የሳምንቱ ትኩረት"],["tsd","📦 Transfer"],["cp","📨 ቅሬታ"],["rp","📝 ሪፖርት"],["ib","📥 መልዕክት"],["lv","🗓 ፈቃድ"]]:[["mk","📋 Marklist"],["fc","📌 የሳምንቱ ትኩረት"],["mc","📚 Material"],["cp","📨 ቅሬታ"],["ib","📥 መልዕክት"],["lv","🗓 ፈቃድ"]]);
   var rows=[];cls.forEach(function(c){var L=S.filter(function(x){return x.gr===c});subs.forEach(function(sc){var sx=SUB.filter(function(y){return y[0]===sc})[0];if(sx&&subsOf(c).some(function(y){return y[0]===sc}))rows.push([c,snm(c,sc,sx[1]),L,sc])})});
   if(!(ME&&ME.role==="director"))h+='<h2 style="margin-top:6px">የውጤት አሞላል</h2>'+(rows.length?rows.slice(0,8).map(function(r){return dsBar(r[0]+" · "+r[1]+" · Sem I"+(SM&&SM["1"]===false?" 🔒":""),dsFill(r[2],r[3],"1"),r[2].length)+dsBar(r[0]+" · "+r[1]+" · Sem II"+(SM&&SM["2"]===false?" 🔒":""),dsFill(r[2],r[3],"2"),r[2].length,"b2")}).join("")+(rows.length>8?'<div class="msg" style="color:var(--mu)">… እና '+(rows.length-8)+' ተጨማሪ</div>':''):'<div class="msg">ክፍል ወይም ትምህርት አልተመደበልዎትም። Admin ያነጋግሩ።</div>');
  }
- h+=dsExtra();d.innerHTML=h;nvBar()}
+ h+=dsFocus();h+=dsExtra();d.innerHTML=h;nvBar()}
 function showWel(){try{if(sessionStorage.getItem("nx_wel"))return;sessionStorage.setItem("nx_wel","1")}catch(e){}
  var w=$("wel");if(!w)return;var nameS=isAdm?"Admin":((ME&&ME.name)||""),info=[];
  if(isAdm)info.push(esc(auth.currentUser.email||""));else{info.push(esc(ROLE[ME&&ME.role]||"መምህር"));if(ME&&ME.subjects)info.push("📖 "+esc(ME.subjects));if(ME&&ME.cls&&ME.cls.length)info.push("🏫 "+esc(ME.cls.join(", ")))}
