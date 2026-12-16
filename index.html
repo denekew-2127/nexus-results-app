@@ -88,6 +88,9 @@ body.prp *{visibility:hidden}body.prp #rp,body.prp #rp *{visibility:visible}body
 .evd{flex:none;width:44px;text-align:center;border-radius:10px;background:#e8f0ff;color:#1d4ed8;font-weight:800;padding:4px 0;line-height:1.1}.evd b{display:block;font-size:10px;letter-spacing:.05em}.evd span{font-size:17px}
 .ico{flex:none;width:34px;height:34px;border-radius:50%;background:#e8f0ff;display:flex;align-items:center;justify-content:center;font-size:16px}.evx{border:0;background:transparent;color:#ef4444;font-size:18px;cursor:pointer;padding:2px 6px}
 .evf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.evf input{margin:0;width:100%;box-sizing:border-box}.evf .w{grid-column:1/-1}
+.ckm{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(5,10,25,.6)}.ckm.on{display:flex}.ckc{width:100%;max-width:440px;max-height:88vh;overflow:auto;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:16px;padding:16px}.ckc label{display:block;margin:8px 0 2px;font-size:14px}.ckc label.ckx{display:flex;align-items:center;gap:8px}.ckc label.ckx input{width:auto;margin:0}.ckc textarea,.ckc input[type=text]{width:100%;box-sizing:border-box}
+.ckb{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#e8f0ff;color:#1d4ed8;margin:2px 3px 0 0}.ckb.g{background:#d1fae5;color:#065f46}.ckb.w{background:#fee2e2;color:#991b1b}.ckb.y{background:#fef3c7;color:#92400e}
+.ckd{border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--card)}.ckd h4{margin:0 0 6px;font-size:14px}.ckd table{width:100%;border-collapse:collapse;font-size:13px}.ckd td{padding:4px 6px;border-top:1px solid var(--bd);vertical-align:top}.ckd td:first-child{width:36%;color:var(--mu)}
 .fcn{padding:10px 12px;border-radius:12px;background:var(--bg);border-left:4px solid #ffc400;margin:8px 0}.fcn b{font-size:15px}.fcn p{margin:6px 0;white-space:pre-wrap;font-size:14px;line-height:1.4}.fcn small{color:var(--mu)}.fcn .nw{background:#ef4444;color:#fff;border-radius:999px;font-size:10px;font-weight:800;padding:2px 7px;margin-left:6px;vertical-align:middle}
 .fcf textarea{width:100%;box-sizing:border-box;min-height:110px}
 .tps{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--bg);margin:6px 0}.tps em{font-style:normal;font-weight:800;color:var(--pr);width:20px}.tps div{flex:1;font-size:14px;line-height:1.2}.tps small{color:var(--mu)}.tps u{text-decoration:none;font-weight:800;font-size:13px;padding:3px 10px;border-radius:999px;background:#d1fae5;color:#065f46}
@@ -121,6 +124,7 @@ body.prp *{visibility:hidden}body.prp #rp,body.prp #rp *{visibility:visible}body
   <div class="card hide" id="dv"><h2>📊 የውጤት ክትትል <small>(ለማየት ብቻ)</small></h2><div id="dv_b"></div></div>
   <div class="card hide" id="tsd"><h2>📦 Transfer sheets <small>(ከመምህራን → ወደ Homeroom)</small></h2><div id="tsd_b"></div></div>
   <div class="card hide" id="tsh"><h2>📦 Transfer sheet (Homeroom)</h2><div id="tsh_b"></div></div>
+  <div class="card hide" id="ck"><h2>📒 Communication Book <small style="font-weight:400;color:var(--mu)">(ከወላጆች ጋር)</small></h2><div id="ck_b"></div></div>
   <div class="card adm"><h2 id="ft">አዲስ ተማሪ ጨምር</h2>
    <div class="grid">
     <div style="grid-column:1/3"><label>ሙሉ ስም</label><input id="f_name"></div>
@@ -603,7 +607,7 @@ window.look=async function(){var inp=$("rq"),q=inp.value.trim(),m=$("rm");$("res
   if(!sd.exists()){fl.push(Date.now());try{localStorage.setItem("nx_fl",JSON.stringify(fl))}catch(e){}m.textContent="የምዝገባ ቁጥር «"+q+"» አልተገኘም። ቁጥሩን አረጋግጠው ደግመው ይሞክሩ፣ ወይም ትምህርት ቤቱን ይጠይቁ።";return}
   try{localStorage.removeItem("nx_fl")}catch(e){}var st=sd.data();try{var rkd=await getDoc(doc(db,"ranks",sd.id));if(rkd.exists()){var rv=rkd.data();st.rk=rv.rk;st.cn=rv.cn;st._rp=true}}catch(e){}m.textContent=(Object.keys(st.a||{}).length||Object.keys(st.ml||{}).length)?"":"ለ «"+st.name+"» ውጤት ገና አልታተመም።";
   var keep=SUB;if(r[1].exists())SUB=toSub(r[1].data());window.SUBV=SUB;window.CSV=r[1].exists()?(r[1].data().cs||{}):null;window.CNV=r[1].exists()?(r[1].data().cn||{}):null;
-  try{$("res").innerHTML=card(st)+cbox();window.CBS=st;loadCbl();loadMat();loadNtS();$("res").scrollIntoView({behavior:"smooth"})}finally{SUB=keep}}
+  try{$("res").innerHTML=card(st)+'<div id="cbk_s"></div>'+cbox();window.CBS=st;try{loadCbk(st,sd.id)}catch(e){}loadCbl();loadMat();loadNtS();$("res").scrollIntoView({behavior:"smooth"})}finally{SUB=keep}}
  catch(e){m.style.color="";m.textContent=(!navigator.onLine||(e&&e.code==="unavailable"))?"ኢንተርኔት የለም። ግንኙነትዎን አረጋግጠው ደግመው ይሞክሩ።":"ችግር ተፈጥሯል፤ ደግመው ይሞክሩ። ("+((e&&e.code)||"")+")"}};
 window.login=async function(){$("lm").textContent="";
  try{await signInWithEmailAndPassword(auth,$("em").value.trim(),$("pin").value)}
@@ -632,7 +636,7 @@ async function startApp0(){
   document.body.classList.toggle("tch",!isAdm);mlFill();if(ME)$("m_t").value=ME.name;loadCp();loadInbox();loadRp();loadMc();loadLv();loadDc();loadDp();loadNt();if(isAdm){$("ad").classList.remove("hide");loadAd()}else $("ad").classList.add("hide");dashDraw();showWel();dvLoad();if(window.tsLoad)tsLoad();
   try{if(sessionStorage.getItem("nx_pick")){sessionStorage.removeItem("nx_pick");var cx=JSON.parse(localStorage.getItem("nx_ctx")||"null");if(cx){if(cx.g){$("m_g").value=cx.g;if($("m_gs"))$("m_gs").value=cx.g}if(cx.s)$("m_s").value=cx.s;if(cx.q)$("m_q").value=cx.q;window.mlOpen().then(function(){$("mm").textContent="ገጹ ስለታደሰ ፋይሉን አንድ ጊዜ እንደገና ይምረጡ።"})}}}catch(e){}}
  catch(e){STARTED=false;$("lm").textContent="ዳታ ማንበብ አልተሳካም: "+e.code}}
-var out0=window.out;window.out=function(){out0();STARTED=false;NAVI=[];EV=null;ACT=null;XLD=false;FC=null;FXL=false;try{nvClose();var nf=$("nvbar"),ns=$("nvside");if(nf)nf.remove();if(ns)ns.remove();document.body.classList.remove("hasnav")}catch(e){}try{sessionStorage.removeItem("nx_wel")}catch(e){}$("wel").classList.add("hide");try{sessionStorage.removeItem("nx_pick")}catch(e){}$("ad").classList.add("hide");signOut(auth)};
+var out0=window.out;window.out=function(){out0();STARTED=false;NAVI=[];EV=null;ACT=null;XLD=false;FC=null;FXL=false;CK={d:"",ym:"",bk:null,cs:{},cp:{},loaded:false};try{nvClose();var nf=$("nvbar"),ns=$("nvside");if(nf)nf.remove();if(ns)ns.remove();document.body.classList.remove("hasnav")}catch(e){}try{sessionStorage.removeItem("nx_wel")}catch(e){}$("wel").classList.add("hide");try{sessionStorage.removeItem("nx_pick")}catch(e){}$("ad").classList.add("hide");signOut(auth)};
 window.chPin=function(){sendPasswordResetEmail(auth,auth.currentUser.email).then(function(){alert("የይለፍ ቃል መቀየሪያ ኢሜይል ተልኳል")}).catch(function(e){alert(e.code)})};
 
 var ADMIN="denekewbamlaku2127@gmail.com",BR=[],ST=[],AD=[];
@@ -678,6 +682,71 @@ function dsNum(id,re){var t=($(id)||{}).textContent||"",m=re.exec(t);return m?+m
 function dsFill(L,sub,sem){var n=0;L.forEach(function(x){var m=x.ml&&x.ml[sub+"_"+sem];if(m&&Object.keys(m).length)n++});return n}
 function dsBar(label,n,t,cls){var p=t?Math.round(n/t*100):0;return'<div style="font-size:13px;display:flex;justify-content:space-between;gap:8px"><span>'+esc(label)+'</span><b>'+n+'/'+t+' ('+p+'%)</b></div><div class="pb"><i'+(cls?' class="'+cls+'"':'')+' style="width:'+p+'%"></i></div>'}
 function dsTiles(a){return'<div class="tl g">'+a.map(function(x){return'<div><b>'+x[1]+'</b><span>'+x[0]+'</span></div>'}).join("")+'</div>'}
+var CK={d:"",ym:"",bk:null,cs:{},cp:{},loaded:false};
+function ckToday(){var t=new Date();return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")}
+function ckOn(){return !isAdm&&ME&&ME.role==="homeroom"&&ME.hc}
+async function ckLoad(ym){var hc=ME.hc;CK.ym=ym;CK.bk=null;CK.cs={};CK.cp={};
+ try{var b=await getDoc(doc(db,"cbook",hc+"_"+ym));CK.bk=b.exists()?b.data():null}catch(e){}
+ try{(await getDocs(query(collection(db,"cbs"),where("cls","==",hc),where("ym","==",ym)))).docs.forEach(function(d){var x=d.data();CK.cs[x.sid]=x.days||{}})}catch(e){}
+ try{(await getDocs(query(collection(db,"cbp"),where("cls","==",hc),where("ym","==",ym)))).docs.forEach(function(d){var x=d.data();CK.cp[x.sid]=x.days||{}})}catch(e){}}
+async function ckDraw(force){var c=$("ck"),b=$("ck_b");if(!c||!b)return;var on=ckOn();c.classList.toggle("hide",!on);if(!on)return;
+ var d=CK.d||ckToday(),ym=d.slice(0,7);if(force||CK.ym!==ym||!CK.loaded){CK.loaded=true;b.innerHTML='<div class="msg">እየጫነ...</div>';await ckLoad(ym)}
+ var day=d.slice(8),hc=ME.hc,bk=CK.bk||{},E=(bk.days||{})[day]||{},hw={};(E.hw||[]).forEach(function(x){hw[x.n]=x.t});
+ var L=subsOf(hc),S=(D.s||[]).filter(function(x){return x.gr===hc}).sort(function(a,b){return String(a.name).localeCompare(String(b.name))}),h='';
+ h+='<div class="msg" style="margin:0 0 8px">ክፍል: <b>'+esc(hc)+'</b></div><label><b>ቀን</b></label><input type="date" id="ck_d" value="'+d+'" style="width:100%;box-sizing:border-box"><label style="margin-top:8px"><b>የዚህ ወር የባህሪ ትኩረት (Character trait)</b></label><input id="ck_tr" maxlength="60" value="'+esc(bk.trait||"")+'" placeholder="ለምሳሌ ታማኝነት (Honesty)" style="width:100%;box-sizing:border-box">';
+ h+='<div class="ckd"><h4>📚 የዛሬ የቤት ስራ / ምደባ (ለክፍሉ በሙሉ)</h4>'+L.map(function(x,i){return'<label style="font-size:13px;margin:6px 0 2px"><b>'+esc(x[1])+'</b></label><textarea id="ck_h'+i+'" rows="2" maxlength="300" style="width:100%;box-sizing:border-box" placeholder="ሙሉ የቤት ስራ፣ ገጽ ቁጥር፣ የሚፈተን ምዕራፍ...">'+esc(hw[x[1]]||"")+'</textarea>'}).join("")+'<label style="font-size:13px;margin:6px 0 2px"><b>ሌላ</b></label><textarea id="ck_h'+L.length+'" rows="2" maxlength="300" style="width:100%;box-sizing:border-box">'+esc(hw["ሌላ"]||"")+'</textarea><button class="btn" data-cksave="1" style="margin-top:8px">💾 የቤት ስራ አስቀምጥ</button><div class="msg" id="ck_m"></div></div>';
+ h+='<div class="ckd"><h4>👩‍🎓 ተማሪዎች <button class="btn g" data-ckall="1" style="float:right;margin:0;padding:4px 10px;font-size:12px">☀ ሁሉም Great day</button><button class="btn" data-ckbulk="1" style="float:right;margin:0 6px 0 0;padding:4px 10px;font-size:12px">✉ ለብዙ ላክ</button></h4>'+(S.map(function(x){var e=((CK.cs[x.id]||{})[day])||{},p=((CK.cp[x.id]||{})[day])||{},bd='';
+  if(e.g)bd+='<span class="ckb g">☀ Great day</span>';if(e.m)bd+='<span class="ckb y">📎 Supplies</span>';if(e.b)bd+='<span class="ckb w">⚠ Behavior</span>';if(e.c)bd+='<span class="ckb y">📞 Come</span>';if(e.h)bd+='<span class="ckb y">📚 Extra help</span>';if(e.tc)bd+='<span class="ckb">💬</span>';
+  if(p.ok)bd+='<span class="ckb g">✍ ወላጅ ተመልክቷል</span>';if(p.pc)bd+='<span class="ckb">↩ ወላጅ መልሷል</span>';
+  return'<div class="evr"><div><b>'+esc(x.name)+'</b><br>'+(bd||'<small>—</small>')+'</div><button class="btn g" data-ckst="'+esc(x.id)+'" style="margin:0;padding:6px 12px">✏️</button></div>'}).join("")||'<div class="msg">በዚህ ክፍል ተማሪ የለም።</div>')+'<div class="msg" id="ck_m2"></div></div>';
+ b.innerHTML=h}
+function ckModal(html){var m=$("ckm");if(!m){m=document.createElement("div");m.id="ckm";m.className="ckm";document.body.appendChild(m)}m.innerHTML='<div class="ckc">'+html+'</div>';m.classList.add("on")}
+function ckClose(){var m=$("ckm");if(m)m.classList.remove("on")}
+function ckStu(sid){var x=(D.s||[]).filter(function(t){return t.id===sid})[0];if(!x)return;var d=CK.d||ckToday(),day=d.slice(8),e=((CK.cs[sid]||{})[day])||{},p=((CK.cp[sid]||{})[day])||{};
+ ckModal('<h3 style="margin-top:0">'+esc(x.name)+'<br><small style="font-weight:400;color:var(--mu)">'+esc(d)+'</small></h3><label class="ckx"><input type="checkbox" id="cm_g"'+(e.g?' checked':'')+'> Great day</label><label class="ckx"><input type="checkbox" id="cm_m"'+(e.m?' checked':'')+'> School supplies were missing today</label><input type="text" id="cm_ms" maxlength="80" placeholder="ምን ጠፋ?" value="'+esc(e.ms||"")+'"><label class="ckx"><input type="checkbox" id="cm_b"'+(e.b?' checked':'')+'> Poor behavior today, give advice at home</label><label class="ckx"><input type="checkbox" id="cm_c"'+(e.c?' checked':'')+'> Please come to school to talk to us</label><label class="ckx"><input type="checkbox" id="cm_h"'+(e.h?' checked':'')+'> Please give extra help at home in</label><input type="text" id="cm_hs" maxlength="40" placeholder="Subject" value="'+esc(e.hs||"")+'"><label><b>Teacher\'s Comment</b></label><textarea id="cm_tc" rows="3" maxlength="400"></textarea>'+(p.pc||p.ok?'<div class="fcn" style="margin-top:10px"><b>የወላጅ ምላሽ</b>'+(p.ok?' <span class="ckb g">✍ ተመልክቷል</span>':'')+'<p>'+esc(p.pc||"")+'</p></div>':'')+'<div style="display:flex;gap:8px;margin-top:10px"><button class="btn" data-ckss="'+esc(sid)+'" style="flex:1;margin:0">💾 አስቀምጥ</button><button class="btn g" data-ckcl="1" style="margin:0">ተው</button></div><div class="msg" id="cm_m"></div>');$("cm_tc").value=e.tc||""}
+async function ckSaveStu(sid){var d=CK.d||ckToday(),ym=d.slice(0,7),day=d.slice(8),m=$("cm_m"),v=function(i){return $(i)&&$(i).checked?1:0},e={g:v("cm_g"),m:v("cm_m"),ms:($("cm_ms").value||"").trim(),b:v("cm_b"),c:v("cm_c"),h:v("cm_h"),hs:($("cm_hs").value||"").trim(),tc:($("cm_tc").value||"").trim(),at:Date.now(),byName:nvName()},days={};days[day]=e;
+ try{await setDoc(doc(db,"cbs",sid+"_"+ym),{sid:sid,cls:ME.hc,ym:ym,days:days},{merge:true});CK.cs[sid]=Object.assign({},CK.cs[sid]||{});CK.cs[sid][day]=e;ckClose();ckDraw()}catch(er){if(m)m.textContent="ስህተት: "+(er&&er.code||er)+(er&&er.code==="permission-denied"?" (Rules ገና አልታተሙም)":"")}}
+async function ckSaveHw(){var d=CK.d||ckToday(),ym=d.slice(0,7),day=d.slice(8),hc=ME.hc,L=subsOf(hc),arr=[],m=$("ck_m");
+ L.forEach(function(x,i){var t=($("ck_h"+i).value||"").trim();if(t)arr.push({n:x[1],t:t.slice(0,300)})});var o=($("ck_h"+L.length).value||"").trim();if(o)arr.push({n:"ሌላ",t:o.slice(0,300)});
+ var days={};days[day]={hw:arr,at:Date.now(),byName:nvName()};
+ try{await setDoc(doc(db,"cbook",hc+"_"+ym),{cls:hc,ym:ym,trait:($("ck_tr").value||"").trim().slice(0,60),days:days},{merge:true});if(m)m.textContent="✓ ተቀምጧል — ወላጆች በ ID ሲገቡ ያያሉ";CK.bk=CK.bk||{days:{}};CK.bk.trait=($("ck_tr").value||"").trim();CK.bk.days=CK.bk.days||{};CK.bk.days[day]=days[day]}catch(er){if(m)m.textContent="ስህተት: "+(er&&er.code||er)+(er&&er.code==="permission-denied"?" (Rules ገና አልታተሙም)":"")}}
+function ckBulk(){var d=CK.d||ckToday(),S=(D.s||[]).filter(function(x){return x.gr===ME.hc}).sort(function(a,b){return String(a.name).localeCompare(String(b.name))});
+ ckModal('<h3 style="margin-top:0">✉ ለብዙ ተማሪ በአንድ ጊዜ<br><small style="font-weight:400;color:var(--mu)">'+esc(d)+' — የሞሉትን ብቻ ነው የሚልከው፤ ያልሞሉት የቀድሞውን አይነካም።</small></h3><div style="max-height:170px;overflow:auto;border:1px solid var(--bd);border-radius:10px;padding:6px 10px"><label class="ckx"><input type="checkbox" id="cb_all" checked> <b>ሁሉም ተማሪ ('+S.length+')</b></label>'+S.map(function(x){return'<label class="ckx"><input type="checkbox" class="cb_s" value="'+esc(x.id)+'" checked> '+esc(x.name)+'</label>'}).join("")+'</div><label class="ckx"><input type="checkbox" id="cb_g"> Great day</label><label class="ckx"><input type="checkbox" id="cb_m"> School supplies were missing today</label><input type="text" id="cb_ms" maxlength="80" placeholder="ምን ጠፋ?"><label class="ckx"><input type="checkbox" id="cb_b"> Poor behavior today, give advice at home</label><label class="ckx"><input type="checkbox" id="cb_c"> Please come to school to talk to us</label><label class="ckx"><input type="checkbox" id="cb_h"> Please give extra help at home in</label><input type="text" id="cb_hs" maxlength="40" placeholder="Subject"><label><b>Teacher\'s Comment (ለተመረጡት ሁሉ)</b></label><textarea id="cb_tc" rows="3" maxlength="400" placeholder="ለምሳሌ: ነገ የ Maths ፈተና አለ፣ እባክዎ ያስጠኑ።"></textarea><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" data-cbsend="1" style="flex:1;margin:0">📤 ላክ</button><button class="btn g" data-ckcl="1" style="margin:0">ተው</button></div><div class="msg" id="cb_m2"></div>');
+ $("cb_all").onchange=function(){document.querySelectorAll(".cb_s").forEach(function(c){c.checked=$("cb_all").checked})}}
+async function ckBulkSend(){var d=CK.d||ckToday(),ym=d.slice(0,7),day=d.slice(8),m=$("cb_m2"),ids=[].slice.call(document.querySelectorAll(".cb_s")).filter(function(c){return c.checked}).map(function(c){return c.value}),ck=function(i){return $(i).checked},e={};
+ if(ck("cb_g"))e.g=1;if(ck("cb_m")){e.m=1;e.ms=($("cb_ms").value||"").trim()}if(ck("cb_b"))e.b=1;if(ck("cb_c"))e.c=1;if(ck("cb_h")){e.h=1;e.hs=($("cb_hs").value||"").trim()}var tc=($("cb_tc").value||"").trim();if(tc)e.tc=tc;
+ if(!ids.length){m.textContent="ተማሪ ይምረጡ።";return}if(!Object.keys(e).length){m.textContent="የሚላክ ነገር ይሙሉ።";return}
+ if(!confirm(ids.length+" ተማሪ ይላክ?"))return;e.at=Date.now();e.byName=nvName();m.textContent="እየላከ...";
+ try{for(var i=0;i<ids.length;i+=200){var wb=writeBatch(db);ids.slice(i,i+200).forEach(function(id){var days={};days[day]=e;wb.set(doc(db,"cbs",id+"_"+ym),{sid:id,cls:ME.hc,ym:ym,days:days},{merge:true})});await wb.commit()}
+  ids.forEach(function(id){CK.cs[id]=Object.assign({},CK.cs[id]||{});CK.cs[id][day]=Object.assign({},(CK.cs[id]||{})[day]||{},e)});ckClose();ckDraw()}catch(er){m.textContent="ስህተት: "+(er&&er.code||er)+(er&&er.code==="permission-denied"?" (Rules ገና አልታተሙም)":"")}}
+async function ckAllGreat(){var d=CK.d||ckToday(),ym=d.slice(0,7),day=d.slice(8),S=(D.s||[]).filter(function(x){return x.gr===ME.hc&&!(((CK.cs[x.id]||{})[day])||{}).at}),m=$("ck_m2");
+ if(!S.length){if(m)m.textContent="ሁሉም ተማሪ አስቀድሞ ተሞልቷል።";return}if(!confirm(S.length+" ተማሪ «Great day» ይሞላላቸው? (ቀድሞ የተሞላላቸው አይነኩም)"))return;
+ try{for(var i=0;i<S.length;i+=400){var wb=writeBatch(db);S.slice(i,i+400).forEach(function(x){var days={};days[day]={g:1,m:0,ms:"",b:0,c:0,h:0,hs:"",tc:"",at:Date.now(),byName:nvName()};wb.set(doc(db,"cbs",x.id+"_"+ym),{sid:x.id,cls:ME.hc,ym:ym,days:days},{merge:true})});await wb.commit()}
+  S.forEach(function(x){CK.cs[x.id]=Object.assign({},CK.cs[x.id]||{});CK.cs[x.id][day]={g:1,at:Date.now()}});ckDraw()}catch(er){if(m)m.textContent="ስህተት: "+(er&&er.code||er)}}
+document.addEventListener("click",function(e){var t=e.target;if(!t.closest)return;
+ if(t.closest("[data-ckcl]")||t.id==="ckm"){ckClose();return}
+ var g=t.closest("#ck");var ss=t.closest("[data-ckss]");if(ss){ckSaveStu(ss.getAttribute("data-ckss"));return}if(t.closest("[data-cbsend]")){ckBulkSend();return}
+ if(!g)return;var st=t.closest("[data-ckst]");if(st){ckStu(st.getAttribute("data-ckst"));return}
+ if(t.closest("[data-cksave]")){ckSaveHw();return}if(t.closest("[data-ckall]")){ckAllGreat();return}if(t.closest("[data-ckbulk]")){ckBulk();return}});
+document.addEventListener("change",function(e){if(e.target&&e.target.id==="ck_d"&&e.target.value){CK.d=e.target.value;ckDraw()}});
+/* ---- parent view of the communication book (student page) ---- */
+async function loadCbk(st,sid){var box=$("cbk_s");if(!box)return;var cls=st.gr,today=new Date(),yms=[],i;
+ for(i=0;i<2;i++){var x=new Date(today.getFullYear(),today.getMonth()-i,1);yms.push(x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0"))}
+ var BK={},CS={},CP={};
+ try{await Promise.all(yms.map(async function(ym){
+  try{var b=await getDoc(doc(db,"cbook",cls+"_"+ym));if(b.exists())BK[ym]=b.data()}catch(e){}
+  try{var c=await getDoc(doc(db,"cbs",sid+"_"+ym));if(c.exists())CS[ym]=c.data().days||{}}catch(e){}
+  try{var p=await getDoc(doc(db,"cbp",sid+"_"+ym));if(p.exists())CP[ym]=p.data().days||{}}catch(e){}}))}catch(e){}
+ var days=[];yms.forEach(function(ym){var ks={};[(BK[ym]||{}).days,CS[ym],CP[ym]].forEach(function(o){Object.keys(o||{}).forEach(function(k){ks[k]=1})});Object.keys(ks).forEach(function(k){days.push(ym+"-"+k)})});
+ days.sort().reverse();days=days.slice(0,14);
+ if(!days.length){box.innerHTML="";return}
+ var h='<div class="card"><h2>📒 Communication Book</h2><div class="msg" style="margin:0 0 6px">የመምህር መልእክት፣ የቤት ስራና ወላጅ የሚመልሱበት።</div>';
+ days.forEach(function(dt){var ym=dt.slice(0,7),dd=dt.slice(8),b=(BK[ym]||{}),be=(b.days||{})[dd]||{},se=(CS[ym]||{})[dd]||{},pe=(CP[ym]||{})[dd]||{},dtd=new Date(dt+"T00:00:00"),bd="";
+  if(se.g)bd+='<span class="ckb g">☀ Great day</span>';if(se.m)bd+='<span class="ckb y">📎 School supplies were missing'+(se.ms?': '+esc(se.ms):'')+'</span>';if(se.b)bd+='<span class="ckb w">⚠ Poor behavior today — give advice at home</span>';if(se.c)bd+='<span class="ckb y">📞 Please come to school to talk to us</span>';if(se.h)bd+='<span class="ckb y">📚 Please give extra help at home in '+esc(se.hs||"")+'</span>';
+  h+='<div class="ckd"><h4>'+esc(dtd.toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric",year:"numeric"}))+'</h4>'+(b.trait?'<div style="font-size:12px;color:var(--mu);margin-bottom:4px">Character trait: <b>'+esc(b.trait)+'</b></div>':'')+((be.hw||[]).length?'<table>'+be.hw.map(function(x){return'<tr><td>'+esc(x.n)+'</td><td>'+esc(x.t)+'</td></tr>'}).join("")+'</table>':'')+(bd?'<div style="margin-top:6px">'+bd+'</div>':'')+(se.tc?'<div class="fcn"><b>Teacher\'s Comment</b><p>'+esc(se.tc)+'</p></div>':'')+'<label style="font-size:13px;margin:8px 0 2px"><b>Parent\'s Comment</b></label><textarea id="pc_'+dt+'" rows="2" maxlength="300" style="width:100%;box-sizing:border-box" placeholder="ምላሽ ወይም አስተያየት ይጻፉ...">'+esc(pe.pc||"")+'</textarea><button class="btn" data-pcs="'+dt+'" style="margin:4px 0 0">'+(pe.ok?'✍ ተመልክቻለሁ — አድስ':'✍ ተመልክቻለሁ / ላክ')+'</button> <small id="pm_'+dt+'" style="color:var(--mu)">'+(pe.ok?'✓ ተልኳል':'')+'</small></div>'});
+ box.innerHTML=h+'</div>';
+ box.onclick=async function(e){var bt=e.target.closest&&e.target.closest("[data-pcs]");if(!bt)return;var dt=bt.getAttribute("data-pcs"),ym=dt.slice(0,7),dd=dt.slice(8),ta=$("pc_"+dt),pm=$("pm_"+dt),days={};days[dd]={pc:(ta.value||"").trim().slice(0,300),ok:1,at:Date.now()};
+  try{bt.disabled=true;await setDoc(doc(db,"cbp",sid+"_"+ym),{sid:sid,cls:cls,ym:ym,days:days},{merge:true});if(pm)pm.textContent="✓ ተልኳል";bt.textContent="✍ ተመልክቻለሁ — አድስ"}catch(er){if(pm)pm.textContent="ስህተት: "+(er&&er.code||er)}finally{bt.disabled=false}}}
 var FC=null,FXL=false;
 async function dashFocus(){try{FC=(await getDocs(collection(db,"focus"))).docs.map(function(d){return Object.assign({id:d.id},d.data())}).sort(function(a,b){return b.at-a.at}).slice(0,6)}catch(e){FC=[]}dashDraw()}
 function dsFocus(){if(!FXL){FXL=true;dashFocus()}
@@ -700,7 +769,7 @@ function dsExtra(){if(!evOk())return"";if(!XLD){XLD=true;dashExtra()}
  (evOk()?'<div class="evf"><input id="ev_t" class="w" maxlength="80" placeholder="የክስተት ስም (ለምሳሌ Final Exam - Grade 12)"><input id="ev_d" type="date"><input id="ev_m" maxlength="30" placeholder="ሰዓት (አማራጭ)"><button class="btn w" data-evadd="1">＋ ክስተት ጨምር</button></div><div class="msg" id="ev_x"></div>':'')+'</div>';
  h+='<div class="card" style="margin:12px 0 0"><h2 style="margin-top:0">📢 Recent Activities <button class="btn g" style="margin:0;padding:4px 10px;float:right;font-size:12px" data-actrf="1">🔄</button></h2>'+(ACT===null?'<div class="msg">እየጫነ...</div>':(ACT.map(function(a){return'<div class="evr"><span class="ico">'+a[1]+'</span><div>'+a[2]+'</div><small>'+ago(a[0])+'</small></div>'}).join("")||'<div class="msg">እስካሁን እንቅስቃሴ የለም።</div>'))+'</div>';return h}
 var NAVI=[],NVACT="";
-function dsBtns(a){NAVI=a.slice();if(!NVACT||!a.some(function(x){return x[0]===NVACT}))NVACT=a[0]?a[0][0]:"";return''}
+function dsBtns(a){if(ME&&ME.role==="homeroom"&&!isAdm&&ME.hc)a=a.slice(0,1).concat([["ck","📒 Communication Book"]],a.slice(1));NAVI=a.slice();if(!NVACT||!a.some(function(x){return x[0]===NVACT}))NVACT=a[0]?a[0][0]:"";return''}
 function nvLbl(x){var q=String(x[1]),sp=q.indexOf(" "),ok=sp>0&&sp<=3;return[ok?q.slice(0,sp):"•",ok?q.slice(sp+1):q]}
 function nvRole(){return isAdm?"Admin":esc(ROLE[ME&&ME.role]||"መምህር")}
 function nvName(){return isAdm?"Admin":((ME&&ME.name)||"")}
@@ -1255,7 +1324,7 @@ function rcOpen(H){if(!(ME&&ME.pr===true)){alert("Report Card ለማተም Admin
   if(!sel.length){$("rc_m").textContent="ተማሪ ይምረጡ።";return}
   rc2Print(H,rows.filter(function(r){return sel.indexOf(r.i)>-1}),cm,$("rc_rk").checked)}}
 $("tsh_b").addEventListener("click",function(e){var i=e.target.getAttribute&&e.target.getAttribute("data-rcb"),H=i!=null&&TSH[i];if(H)rcOpen(H)});
-window.tsLoad=function(){tsTeacher();tsDir();tsHr()};
+window.tsLoad=function(){tsTeacher();tsDir();tsHr();ckDraw()};
 </script>
 <div id="wel" class="hide"></div>
 <div id="ced" class="hide"></div>
