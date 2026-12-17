@@ -770,10 +770,12 @@ function anCalc(){var a=AN.a,sem=AN.sem,M=a==="sem"?100:CMX[a],L=Math.ceil(AN.t1
   rows.push({c:c,s:k,sn:tsSubName(c,k),n:n,b:b,av:cnt?Math.round(sum/cnt*10)/10:null,no:no})});
  var lab=function(x,y){return x+" – "+y};
  return{a:a,sem:sem,t1:AN.t1,t2:AN.t2,M:M,L:L,H:H,bl:[lab(0,L-1),lab(L,H-1),lab(H,M)],rows:rows,tn:ME&&ME.name||""}}
+function anNest(r){if(r.b&&typeof r.b[0]==='number')r=Object.assign({},r,{b:[r.b.slice(0,3),r.b.slice(3,6),r.b.slice(6,9)]});return r}
+function anFlat(r){return Object.assign({},r,{b:[].concat(r.b[0],r.b[1],r.b[2])})}
 function anHtml(d,pr){var st=pr?' style="border-collapse:collapse;width:100%;font-size:12px;color:#000"':' class="ant"',c=pr?' style="border:1px solid #000;padding:4px 6px;text-align:center;color:#000;background:#fff"':'',cl=pr?' style="border:1px solid #000;padding:4px 6px;text-align:left;color:#000;background:#fff"':' class="l"',
  th=function(t,x){return'<th '+(x||'')+c.replace('background:#fff','background:#eee')+'>'+t+'</th>'};
  var tot=[[0,0,0],[[0,0,0],[0,0,0],[0,0,0]]],h='<table'+st+'><thead><tr>'+th('NO','rowspan="2"')+th('Grade','rowspan="2"')+th('Subject','rowspan="2"')+th('No of student','colspan="3"')+d.bl.map(function(x){return th(x,'colspan="3"')}).join("")+th('Avg'+(d.a==="sem"?" %":" /"+d.M),'rowspan="2"')+'</tr><tr>'+[0,1,2,3].map(function(){return th('M')+th('F')+th('Total')}).join("")+'</tr></thead><tbody>';
- d.rows.forEach(function(r,i){var cell=function(v){return'<td'+c+'>'+v+'</td>'};h+='<tr><td'+c+'>'+(i+1)+'</td><td'+c+'>'+esc(r.c)+'</td><td'+cl+'>'+esc(r.sn)+'</td>'+r.n.map(cell).join("")+r.b.map(function(x){return x.map(cell).join("")}).join("")+'<td'+c+'>'+(r.av==null?"—":r.av)+'</td></tr>';
+ d.rows.forEach(function(r,i){r=anNest(r);var cell=function(v){return'<td'+c+'>'+v+'</td>'};h+='<tr><td'+c+'>'+(i+1)+'</td><td'+c+'>'+esc(r.c)+'</td><td'+cl+'>'+esc(r.sn)+'</td>'+r.n.map(cell).join("")+r.b.map(function(x){return x.map(cell).join("")}).join("")+'<td'+c+'>'+(r.av==null?"—":r.av)+'</td></tr>';
   r.n.forEach(function(v,j){tot[0][j]+=v});r.b.forEach(function(x,j){x.forEach(function(v,q){tot[1][j][q]+=v})})});
  if(d.rows.length>1)h+='<tr><td'+c+' colspan="3"><b>Total</b></td>'+tot[0].map(function(v){return'<td'+c+'><b>'+v+'</b></td>'}).join("")+tot[1].map(function(x){return x.map(function(v){return'<td'+c+'><b>'+v+'</b></td>'}).join("")}).join("")+'<td'+c+'></td></tr>';
  if(!d.rows.length)h+='<tr><td'+c+' colspan="15">ክፍል/ትምህርት አልተመደበም።</td></tr>';
@@ -793,7 +795,7 @@ async function anSend(){var m=$("an_m"),d=AN.d;if(!d||!d.rows.length){m.textCont
  var ex=ANL.filter(function(x){return x.a===d.a&&x.sem===d.sem})[0];if(ex&&ex.st==="ok"){m.textContent="ይህ ትንተና ተቀባይነት አግኝቷል፤ መላክ አይቻልም።";return}
  if(!confirm(anLab(d.a)+" · Sem "+tsSem(d.sem)+"\n"+d.rows.length+" ረድፍ ወደ ዳይሬክተር ይላክ?"))return;
  var id=auth.currentUser.uid+"_"+d.sem+"_"+d.a;
- try{await setDoc(doc(db,"analysis",id),{by:auth.currentUser.uid,byName:ME.name||"",a:d.a,sem:d.sem,t1:d.t1,t2:d.t2,M:d.M,bl:d.bl,rows:d.rows,at:Date.now(),st:"sent",note:""});m.textContent="✓ ወደ ዳይሬክተር ተልኳል";await anLoadMine();anDraw()}catch(e){m.textContent=(e&&e.code==="permission-denied")?"አልተፈቀደም — Admin በ Firebase Rules ላይ «analysis» መጨመር አለበት።":"ስህተት: "+((e&&e.code)||e)}}
+ try{await setDoc(doc(db,"analysis",id),{by:auth.currentUser.uid,byName:ME.name||"",a:d.a,sem:d.sem,t1:d.t1,t2:d.t2,M:d.M,bl:d.bl,rows:d.rows.map(anFlat),at:Date.now(),st:"sent",note:""});m.textContent="✓ ወደ ዳይሬክተር ተልኳል";await anLoadMine();anDraw()}catch(e){m.textContent=(e&&e.code==="permission-denied")?"አልተፈቀደም — Admin በ Firebase Rules ላይ «analysis» መጨመር አለበት።":"ስህተት: "+((e&&e.code)||e)}}
 async function anDir(){var c=$("and"),b=$("and_b");if(!c||!b)return;var on=isAdm||(ME&&ME.role==="director");c.classList.toggle("hide",!on);if(!on)return;
  try{var r=await getDocs(collection(db,"analysis"));ANDL=r.docs.map(function(d){return Object.assign({id:d.id},d.data())})}catch(e){b.innerHTML='<div class="msg">'+esc((e&&e.code==="permission-denied")?"አልተፈቀደም — Admin በ Firebase Rules ላይ «analysis» መጨመር አለበት።":"ስህተት: "+((e&&e.code)||e))+'</div>';return}
  anDirDraw()}
