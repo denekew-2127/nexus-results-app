@@ -28,7 +28,7 @@ label{font-size:13px;color:var(--mu);display:block;margin-top:8px}
 .tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--bd);white-space:nowrap}th{color:var(--mu);font-weight:600}
 .msg{color:var(--bad);font-size:14px;margin-top:8px}
-footer{text-align:center;color:var(--mu);font-size:12px;padding:16px}.devl{display:inline-block;margin:10px 0 2px;padding:9px 18px;border-radius:999px;background:linear-gradient(135deg,#1d4ed8,#7c3aed);color:#fff;font-weight:800;font-size:13px;text-decoration:none;box-shadow:0 4px 14px rgba(29,78,216,.4)}
+footer{text-align:center;color:var(--mu);font-size:12px;padding:16px}.devl{display:inline-block;margin:12px 0 4px;padding:13px 26px;border-radius:999px;background:linear-gradient(135deg,#1d4ed8,#7c3aed);color:#fff;font-weight:800;font-size:15px;text-decoration:none;box-shadow:0 4px 14px rgba(29,78,216,.4);animation:devp 2.2s ease-in-out infinite}.devl:active{transform:scale(.97)}.devq{display:block;margin-top:8px;font-size:13px;font-weight:700;color:var(--tx,inherit)}.devc{max-width:420px;margin:6px auto 0;padding:14px 16px 12px;border:1.5px dashed rgba(124,58,237,.55);border-radius:18px;background:rgba(124,58,237,.06)}@keyframes devp{0%,100%{box-shadow:0 4px 14px rgba(29,78,216,.4),0 0 0 0 rgba(124,58,237,.5)}50%{box-shadow:0 4px 14px rgba(29,78,216,.4),0 0 0 9px rgba(124,58,237,0)}}@media(prefers-reduced-motion:reduce){.devl{animation:none}}
 .hide{display:none}
 @media print{#res{font-size:11px!important}#res .card{padding:8px 10px!important;margin:5px 0!important;break-inside:avoid}#res h2{font-size:14px!important;margin:2px 0 4px!important}#res td,#res th{padding:3px 6px!important}#res .sum b{font-size:16px!important}}
 @media print{body *{visibility:hidden}#res,#res *{visibility:visible}#res{position:absolute;left:0;top:0;width:100%}#res .noprint{display:none!important}body{background:#fff!important}#res *{color:#000!important;background:#fff!important;border-color:#999!important}}
@@ -127,6 +127,8 @@ body.prp *{visibility:hidden}body.prp #rp,body.prp #rp *{visibility:visible}body
   <div class="card hide" id="tsh"><h2>📦 Transfer sheet (Homeroom)</h2><div id="tsh_b"></div></div>
   <div class="card hide" id="an"><h2>📊 የውጤት ትንተና (Result Analysis)</h2><div id="an_b"></div></div>
   <div class="card hide" id="and"><h2>📊 የውጤት ትንተና ሪፖርቶች</h2><div id="and_b"></div></div>
+  <div class="card hide" id="tp"><h2>📐 Table of Specification</h2><div id="tp_b"></div></div>
+  <div class="card hide" id="tpd"><h2>📐 Table of Specification ሪፖርቶች</h2><div id="tpd_b"></div></div>
   <div class="card hide" id="ck"><h2>📒 Communication Book <small style="font-weight:400;color:var(--mu)">(ከወላጆች ጋር)</small></h2><div id="ck_b"></div></div>
   <div class="card adm"><h2 id="ft">አዲስ ተማሪ ጨምር</h2>
    <div class="grid">
@@ -224,7 +226,7 @@ body.prp *{visibility:hidden}body.prp #rp,body.prp #rp *{visibility:visible}body
  </div>
 </section>
 </main>
-<footer><div class="dv"><img src="developer.jpg" alt="Denekew Bamlaku" onerror="this.parentNode.style.display='none'"></div><b>Developed by Denekew Bamlaku</b> · DB technologies<br>☎ 0925891806 · ✉ Denekewbamlaku2127@gmail.com<a class="devl" href="developer.html" target="_blank" rel="noopener">👨‍💻 About Developer</a><small style="display:block;margin-top:6px">ስሪት: 2026-12-18 · ደረጃ በአማካይ</small><small style="display:block;margin-top:6px">© 2026 Nexus Academy. All rights reserved. · v24</small></footer>
+<footer><div class="devc"><a href="developer.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><div class="dv"><img src="developer.jpg" alt="Denekew Bamlaku" onerror="this.parentNode.style.display='none'"></div><b>Developed by Denekew Bamlaku</b> · DB technologies</a><br>☎ 0925891806 · ✉ Denekewbamlaku2127@gmail.com<span class="devq">🌐 ድረ-ገጽ ወይም ሲስተም ይፈልጋሉ? · Need a website or system?</span><a class="devl" href="developer.html" target="_blank" rel="noopener">👨‍💻 About Developer ›</a></div><small style="display:block;margin-top:6px">ስሪት: 2026-12-31 · Table of Specification</small><small style="display:block;margin-top:6px">© 2026 Nexus Academy. All rights reserved. · v24</small></footer>
 <script>
 var SUB,DEF=[["en","English",100],["ci","Citizenship",100],["ma","Mathematics",100],["ss","Social Studies",100],["gs","General Science",100],["am","Amharic as Mother Tongue",100]];
 var K="nexus_results_v1",D;
@@ -639,7 +641,7 @@ async function startApp0(){
   document.body.classList.toggle("tch",!isAdm);mlFill();if(ME)$("m_t").value=ME.name;loadCp();loadInbox();loadRp();loadMc();loadLv();loadDc();loadDp();loadNt();if(isAdm){$("ad").classList.remove("hide");loadAd()}else $("ad").classList.add("hide");dashDraw();showWel();dvLoad();if(window.tsLoad)tsLoad();
   try{if(sessionStorage.getItem("nx_pick")){sessionStorage.removeItem("nx_pick");var cx=JSON.parse(localStorage.getItem("nx_ctx")||"null");if(cx){if(cx.g){$("m_g").value=cx.g;if($("m_gs"))$("m_gs").value=cx.g}if(cx.s)$("m_s").value=cx.s;if(cx.q)$("m_q").value=cx.q;window.mlOpen().then(function(){$("mm").textContent="ገጹ ስለታደሰ ፋይሉን አንድ ጊዜ እንደገና ይምረጡ።"})}}}catch(e){}}
  catch(e){STARTED=false;$("lm").textContent="ዳታ ማንበብ አልተሳካም: "+e.code}}
-var out0=window.out;window.out=function(){out0();STARTED=false;NAVI=[];EV=null;ACT=null;XLD=false;FC=null;FXL=false;CK={d:"",ym:"",bk:null,cs:{},cp:{},loaded:false};window.__anm=0;ANL=[];ANDL=[];ANDF="";try{nvClose();var nf=$("nvbar"),ns=$("nvside");if(nf)nf.remove();if(ns)ns.remove();document.body.classList.remove("hasnav")}catch(e){}try{sessionStorage.removeItem("nx_wel")}catch(e){}$("wel").classList.add("hide");try{sessionStorage.removeItem("nx_pick")}catch(e){}$("ad").classList.add("hide");signOut(auth)};
+var out0=window.out;window.out=function(){out0();STARTED=false;NAVI=[];EV=null;ACT=null;XLD=false;FC=null;FXL=false;CK={d:"",ym:"",bk:null,cs:{},cp:{},loaded:false};window.__anm=0;ANL=[];ANDL=[];ANDF="";window.__tpm=0;TPL=[];TPDL=[];TPDF="";TP.k="";try{nvClose();var nf=$("nvbar"),ns=$("nvside");if(nf)nf.remove();if(ns)ns.remove();document.body.classList.remove("hasnav")}catch(e){}try{sessionStorage.removeItem("nx_wel")}catch(e){}$("wel").classList.add("hide");try{sessionStorage.removeItem("nx_pick")}catch(e){}$("ad").classList.add("hide");signOut(auth)};
 window.chPin=function(){sendPasswordResetEmail(auth,auth.currentUser.email).then(function(){alert("የይለፍ ቃል መቀየሪያ ኢሜይል ተልኳል")}).catch(function(e){alert(e.code)})};
 
 var ADMIN="denekewbamlaku2127@gmail.com",BR=[],ST=[],AD=[];
@@ -819,6 +821,129 @@ document.addEventListener("click",function(e){var t=e.target;if(!t.closest)retur
 document.addEventListener("change",function(e){var i=e.target&&e.target.id;if(i==="an_a"){AN.a=e.target.value;anDraw()}else if(i==="an_s"){AN.sem=e.target.value;anDraw()}
  else if(i==="an_t1"||i==="an_t2"){var v=+e.target.value;if(i==="an_t1")AN.t1=Math.max(1,Math.min(99,v||50));else AN.t2=Math.max(AN.t1+1,Math.min(100,v||80));anDraw()}
  else if(i==="and_f"){ANDF=e.target.value;anDirDraw()}});
+/* ===== Table of Specification (TOS) ===== */
+var TPK=["tf","ma","ch","fb","sa"],TPNM=["True/False","Matching","Choose","Fill in the blanks","Short answers"],
+ TP={k:"",sem:"1",ex:"fe",N:30,rows:[{c:"",s:"",p:""}],it:null,auto:true,d:null},TPL=[],TPDL=[],TPDF="";
+function tpPairs(){var o=[],seen={},add=function(c,k){var key=c+"|"+k;if(seen[key])return;seen[key]=1;o.push([c,k])};
+ var a=ME&&ME.asg;if(a&&a.length)a.forEach(function(x){var q=String(x).split("|"),c=mcls(q[0])||q[0];add(c,q[1])});else(ME&&ME.cls||[]).forEach(function(c){(ME.sub||[]).forEach(function(k){add(c,k)})});
+ return o.sort(function(a,b){return String(a[0]).localeCompare(String(b[0]))||String(a[1]).localeCompare(String(b[1]))})}
+function tpOrd(n){return n==="1"?"First":"Second"}
+function tpExN(e){return e==="mi"?"Mid":"Final"}
+function tpTitle(d){return(d.yr||new Date().getFullYear())+" Nexus Academy "+tpOrd(d.sem)+" Semester "+tpExN(d.ex)+" Exam Table of specification."}
+function tpLR(w,N){var S=w.reduce(function(a,b){return a+b},0),o=w.map(function(){return 0});if(!S||N<=0)return o;
+ var q=w.map(function(x){return x*N/S}),f=q.map(function(x){return Math.floor(x+1e-9)}),r=N-f.reduce(function(a,b){return a+b},0);
+ q.map(function(x,i){return[x-f[i],i]}).sort(function(a,b){return b[0]-a[0]||a[1]-b[1]}).slice(0,Math.max(0,r)).forEach(function(x){f[x[1]]++});return f}
+function tpDef(N){var tf=Math.min(5,Math.round(N*.15)),ma=Math.min(5,Math.round(N*.15)),fb=Math.round(N*.15),sa=Math.round(N*.15);return[tf,ma,Math.max(0,N-tf-ma-fb-sa),fb,sa]}
+function tpMat(q,it,N){var R=q.length,m=[],rd=q.slice(),cd=it.slice(),i,j,fr=[];
+ for(i=0;i<R;i++){m.push([0,0,0,0,0]);for(j=0;j<5;j++){var v=N?q[i]*it[j]/N:0,f=Math.floor(v+1e-9);m[i][j]=f;rd[i]-=f;cd[j]-=f;fr.push([v-f,i,j])}}
+ fr.sort(function(a,b){return b[0]-a[0]||a[1]-b[1]||a[2]-b[2]});
+ fr.forEach(function(x){if(rd[x[1]]>0&&cd[x[2]]>0){m[x[1]][x[2]]++;rd[x[1]]--;cd[x[2]]--}});
+ for(i=0;i<R;i++)for(j=0;j<5;j++)while(rd[i]>0&&cd[j]>0){m[i][j]++;rd[i]--;cd[j]--}
+ return m}
+function tpCalc(){var N=Math.max(0,Math.floor(+TP.N||0)),rows=TP.rows.filter(function(r){return String(r.c).trim()||String(r.s).trim()||(+r.p>0)}),
+ w=rows.map(function(r){return Math.max(0,+r.p||0)}),P=w.reduce(function(a,b){return a+b},0),q=tpLR(w,N),
+ it=TP.auto||!TP.it?tpDef(N):TP.it.map(function(x){return Math.max(0,Math.floor(+x||0))}),m=tpMat(q,it,N),msg=[];
+ if(!rows.length)msg.push("ቢያንስ አንድ ምዕራፍ/ንዑስ ርዕስ ይጨምሩ።");
+ if(rows.length&&!P)msg.push("የክፍለ ጊዜ ብዛት (No. of period) ያስገቡ።");
+ if(N<3)msg.push("ጠቅላላ የጥያቄ ብዛት ቢያንስ 3 መሆን አለበት።");
+ var s=it.reduce(function(a,b){return a+b},0);
+ if(s!==N)msg.push("የጥያቄ ዓይነቶች ድምር ("+s+") ከጠቅላላ ጥያቄ ("+N+") ጋር እኩል መሆን አለበት።");
+ if(it[0]>5)msg.push("True/False ከ5 መብለጥ የለበትም።");
+ if(it[1]>5)msg.push("Matching ከ5 መብለጥ የለበትም።");
+ if(it.filter(function(x){return x>0}).length<3)msg.push("ቢያንስ 3 የጥያቄ ዓይነቶች መኖር አለባቸው።");
+ var pr=TP.k.split("|"),pc="";
+ return{cls:pr[0]||"",sub:pr[1]||"",sn:pr[0]?tsSubName(pr[0],pr[1]):"",sem:TP.sem,ex:TP.ex,N:N,P:P,it:it,msg:msg,
+  rows:rows.map(function(r,i){var cc=String(r.c).trim();if(!cc&&i>0)cc=pc;pc=cc;return{c:cc,s:String(r.s).trim(),p:Math.max(0,+r.p||0),q:q[i],tf:m[i][0],ma:m[i][1],ch:m[i][2],fb:m[i][3],sa:m[i][4]}})}}
+function tpHtml(d,pr){var bd=pr?'border:1px solid #000;':'border:1px solid var(--bd);',pd=pr?'padding:3px 4px;':'padding:4px 6px;',
+ th=function(t,x){return'<th '+(x||"")+' style="'+bd+pd+'text-align:center;font-size:'+(pr?'10px':'11px')+';'+(pr?'background:#fff;color:#000':'background:rgba(79,126,255,.12)')+'">'+t+'</th>'},
+ td=function(t,x,s){return'<td '+(x||"")+' style="'+bd+pd+'text-align:'+(s||"center")+';'+(pr?'color:#000;':'')+'">'+t+'</td>'},
+ rows=d.rows||[],h='<table style="border-collapse:collapse;width:100%;table-layout:'+(pr?'fixed':'auto')+';font-size:'+(pr?'11px':'12px')+(pr?'':';min-width:620px')+'">'+
+ (pr?'<colgroup><col style="width:11%"><col style="width:25%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:8%"></colgroup>':'')+
+ '<thead><tr>'+th("Chapter",'rowspan="2"')+th("Sub topic",'rowspan="2"')+th("No. of period",'rowspan="2"')+th("No. of Questions",'rowspan="2"')+th("Question Items",'colspan="5"')+th("Total",'rowspan="2"')+'</tr><tr>'+TPNM.map(function(x){return th(x)}).join("")+'</tr></thead><tbody>';
+ var i=0;while(i<rows.length){var r=rows[i],j=i+1;if(r.c){while(j<rows.length&&rows[j].c.toLowerCase()===r.c.toLowerCase())j++}
+  for(var k=i;k<(r.c?j:i+1);k++){var x=rows[k];h+='<tr>'+(k===i?td(esc(r.c),'rowspan="'+((r.c?j:i+1)-i)+'"',"left"):'')+td(esc(x.s),'',"left")+td(x.p||"")+td(x.q||"")+TPK.map(function(f){return td(x[f]||"")}).join("")+td(x.q||"")+'</tr>'}
+  i=r.c?j:i+1}
+ if(!rows.length)h+='<tr>'+td("&nbsp;",'colspan="10"')+'</tr>';
+ else{var T=function(f){return rows.reduce(function(a,b){return a+(b[f]||0)},0)};h+='<tr style="font-weight:700">'+td("Total",'colspan="2"',"right")+td(T("p"))+td(T("q"))+TPK.map(function(f){return td(T(f))}).join("")+td(T("q"))+'</tr>'}
+ return h+'</tbody></table>'}
+function tpPage(d,who,note){var f=d.rows&&d.rows.length>24?'font-size:10px;':'';return'<div class="tmp" style="color:#000;background:#fff;font-family:\'Times New Roman\',serif;padding:4px 6px;min-height:274mm;display:flex;flex-direction:column;'+f+'">'+
+ '<div style="display:flex;align-items:center;gap:12px;border-bottom:2px solid #000;padding-bottom:6px"><img src="logo.png" alt="" style="height:58px" onerror="this.style.display=\'none\'"><div style="flex:1;text-align:center;margin-right:58px"><div style="font-weight:800;font-size:22px;letter-spacing:.5px">Nexus Academy</div><div style="font-size:17px;font-weight:700">ኔክሰስ ት/ቤት</div></div></div>'+
+ '<div style="text-align:center;font-weight:700;font-size:15px;margin:12px 0 8px">'+esc(tpTitle(d))+'</div>'+
+ '<div style="display:flex;justify-content:space-between;font-size:14px;margin:6px 0 8px"><span>Subject: <b><u>&nbsp;'+esc(d.sn||"")+'&nbsp;</u></b></span><span>Grade: <b><u>&nbsp;'+esc(d.cls||"")+'&nbsp;</u></b></span></div>'+
+ tpHtml(d,true)+
+ '<table style="border-collapse:collapse;width:100%;margin-top:10px"><tr><td style="border:1px solid #000;padding:6px 8px;font-size:12px;text-align:center">The NO. of questions from topic = <span style="display:inline-block;vertical-align:middle;text-align:center"><span style="display:block;border-bottom:1px solid #000;padding:0 4px">Time allotted for the topic &nbsp;X&nbsp; Total No. of Questions</span><span style="display:block">Total period</span></span><div style="font-size:11px;margin-top:3px">(Total No. of Questions = '+d.N+' · Total period = '+d.P+')</div></td></tr></table>'+
+ '<div style="font-size:12px;margin-top:8px">Note; The final questions must include at least 3 items, True / False and matching should not exceed/above 5.</div>'+
+ (note?'<div style="font-size:12px;margin-top:6px">Director\'s note: '+esc(note)+'</div>':'')+
+ '<div style="display:flex;justify-content:space-between;margin-top:26px;font-size:13px"><span>Prepared by: <b>'+esc(who||"")+'</b> &nbsp; Sign: ________</span><span>Director\'s Sign: ________ Date: ________</span></div>'+
+ '<div style="margin-top:auto;padding-top:14px;text-align:center;font-size:13px;font-weight:700;border-top:1px solid #000">One School Serving All</div></div>'}
+function tpPrint(html){var st=document.createElement("style");st.id="tppg";st.textContent="@page{size:A4 portrait;margin:10mm}";document.head.appendChild(st);rcShow(html);var o=window.onafterprint;window.onafterprint=function(){if(o)o();var e=$("tppg");if(e)e.remove()}}
+function tpKey(){return"tpd_"+(auth.currentUser?auth.currentUser.uid:"")+"_"+TP.k+"_"+TP.sem+"_"+TP.ex}
+function tpSaveDraft(){try{localStorage.setItem(tpKey(),JSON.stringify({N:TP.N,rows:TP.rows,it:TP.it,auto:TP.auto}))}catch(e){}}
+function tpLoadDraft(){var o=null;try{o=JSON.parse(localStorage.getItem(tpKey()))}catch(e){}
+ TP.N=o&&+o.N>0?+o.N:30;TP.rows=o&&o.rows&&o.rows.length?o.rows.slice(0,40).map(function(r){return{c:String(r.c||""),s:String(r.s||""),p:r.p===""||r.p==null?"":+r.p||""}}):[{c:"",s:"",p:""}];
+ TP.it=o&&o.it&&o.it.length===5?o.it.map(Number):null;TP.auto=o?o.auto!==false:true}
+async function tpLoadMine(){try{var r=await getDocs(query(collection(db,"tos"),where("by","==",auth.currentUser.uid)));TPL=r.docs.map(function(d){return Object.assign({id:d.id},d.data())})}catch(e){TPL=[]}}
+var TPST={sent:"⏳ ዳይሬክተር ይጠብቃል",ok:"✓ ተቀብሏል",back:"↩ ተመልሷል — አስተካክለው እንደገና ይላኩ"};
+async function tpDraw(){var c=$("tp"),b=$("tp_b");if(!c||!b)return;var on=!isAdm&&ME&&ME.role!=="director";c.classList.toggle("hide",!on);if(!on)return;
+ if(!window.__tpm){window.__tpm=1;await tpLoadMine()}
+ var P=tpPairs();if(!P.length){b.innerHTML='<div class="msg">ክፍል ወይም ትምህርት አልተመደበልዎትም። Admin ያነጋግሩ።</div>';return}
+ if(!TP.k||!P.some(function(x){return x[0]+"|"+x[1]===TP.k})){TP.k=P[0][0]+"|"+P[0][1];tpLoadDraft()}
+ var h='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><select id="tp_k" style="width:auto;max-width:100%">'+P.map(function(x){var k=x[0]+"|"+x[1];return'<option value="'+esc(k)+'"'+(TP.k===k?" selected":"")+'>'+esc(x[0])+' · '+esc(tsSubName(x[0],x[1]))+'</option>'}).join("")+'</select>'+
+ '<select id="tp_s" style="width:auto"><option value="1"'+(TP.sem==="1"?" selected":"")+'>Semester I</option><option value="2"'+(TP.sem==="2"?" selected":"")+'>Semester II</option></select>'+
+ '<select id="tp_e" style="width:auto"><option value="fe"'+(TP.ex==="fe"?" selected":"")+'>Final exam</option><option value="mi"'+(TP.ex==="mi"?" selected":"")+'>Mid exam</option></select></div>'+
+ '<div style="font-size:12px;color:var(--mu);margin-bottom:6px">ምዕራፍ፣ ንዑስ ርዕስና የክፍለ ጊዜ ብዛት ብቻ ያስገቡ፤ የጥያቄ ብዛትና ዓይነቶችን ሲስተሙ በቀመሩ ያሰላል።</div>'+
+ '<div style="margin:6px 0"><label style="display:inline">ጠቅላላ የጥያቄ ብዛት: </label><input id="tp_n" type="number" min="3" max="100" value="'+esc(TP.N)+'" style="width:80px;display:inline-block"></div>'+
+ '<div id="tp_rows">'+TP.rows.map(function(r,i){return'<div style="display:grid;grid-template-columns:1fr 1.4fr 70px 34px;gap:6px;margin:4px 0;align-items:center"><input data-tpr="'+i+'" data-f="c" placeholder="Chapter" value="'+esc(r.c)+'"><input data-tpr="'+i+'" data-f="s" placeholder="Sub topic" value="'+esc(r.s)+'"><input data-tpr="'+i+'" data-f="p" type="number" min="0" placeholder="Period" value="'+esc(r.p)+'"><button class="btn r" data-tpdel="'+i+'" style="margin:0;padding:6px 0" aria-label="ሰርዝ">✕</button></div>'}).join("")+'</div>'+
+ '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0"><button class="btn g" data-tpadd="1" style="margin:0"'+(TP.rows.length>=40?' disabled':'')+'>＋ ንዑስ ርዕስ</button><button class="btn g" data-tpaddc="1" style="margin:0"'+(TP.rows.length>=40?' disabled':'')+'>＋ አዲስ ምዕራፍ</button></div>'+
+ '<div style="border:1px solid var(--bd);border-radius:10px;padding:8px;margin:8px 0"><b style="font-size:13px">የጥያቄ ዓይነቶች (ጠቅላላ)</b> <label style="display:inline;font-size:12px;margin-left:8px"><input type="checkbox" id="tp_au"'+(TP.auto?" checked":"")+' style="width:auto;display:inline"> ራስ-ሰር</label><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px">'+TPNM.map(function(n,i){return'<div style="font-size:11px;text-align:center">'+n+'<input data-tpit="'+i+'" type="number" min="0" style="text-align:center;padding:6px 2px"></div>'}).join("")+'</div></div>'+
+ '<div id="tp_pv"></div><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" data-tpp="1" style="margin:0">🖨 አትም / PDF</button><button class="btn" data-tps="1" style="margin:0">📤 ለዳይሬክተር ላክ</button></div><div class="msg" id="tp_m"></div>';
+ var L=TPL.slice().sort(function(a,z){return z.at-a.at});
+ if(L.length)h+='<div style="margin-top:10px"><b>የላኳቸው</b>'+L.map(function(x){return'<div style="border-top:1px solid var(--bd);padding:6px 0">'+esc(x.cls)+' · '+esc(x.sn||x.sub)+' · '+tpExN(x.ex)+' Sem '+tsSem(x.sem)+' — '+(TPST[x.st]||esc(x.st))+(x.note?'<br><small>📝 '+esc(x.note)+'</small>':'')+' <button class="btn g" style="margin:0 0 0 6px;padding:2px 8px" data-tpv="'+esc(x.id)+'">👁</button>'+(x.st!=="ok"?'<button class="btn g" style="margin:0 0 0 4px;padding:2px 8px" data-tped="'+esc(x.id)+'">✏️</button><button class="btn r" style="margin:0 0 0 4px;padding:2px 8px" data-tpx="'+esc(x.id)+'">🗑</button>':'')+'</div>'}).join("")+'</div>';
+ b.innerHTML=h;tpPv()}
+function tpPv(){var pv=$("tp_pv");if(!pv)return;var d=TP.d=tpCalc();
+ document.querySelectorAll("[data-tpit]").forEach(function(i){var k=+i.getAttribute("data-tpit");i.disabled=TP.auto;if(TP.auto||document.activeElement!==i)i.value=d.it[k]});
+ pv.innerHTML=(d.msg.length?'<div class="msg" style="color:#dc2626">⚠ '+d.msg.map(esc).join('<br>⚠ ')+'</div>':'')+'<div class="anw">'+tpHtml(d,false)+'</div>'}
+async function tpSend(){var m=$("tp_m"),d=TP.d;if(!d)return;if(d.msg.length){m.textContent="መጀመሪያ ማስጠንቀቂያዎቹን ያስተካክሉ።";return}
+ if(d.rows.length>40){m.textContent="ከ40 ረድፍ መብለጥ አይቻልም።";return}
+ var key=(d.cls+"_"+d.sub).replace(/[^A-Za-z0-9_]/g,"-"),id=auth.currentUser.uid+"_"+d.sem+"_"+d.ex+"_"+key,ex=TPL.filter(function(x){return x.id===id})[0];
+ if(ex&&ex.st==="ok"){m.textContent="ይህ ተቀባይነት አግኝቷል፤ መላክ አይቻልም።";return}
+ if(!confirm(d.cls+" · "+d.sn+" · "+tpExN(d.ex)+" Sem "+tsSem(d.sem)+"\n"+d.rows.length+" ረድፍ · "+d.N+" ጥያቄ ወደ ዳይሬክተር ይላክ?"))return;
+ try{await setDoc(doc(db,"tos",id),{by:auth.currentUser.uid,byName:ME.name||"",cls:d.cls,sub:d.sub,sn:d.sn,sem:d.sem,ex:d.ex,N:d.N,P:d.P,yr:new Date().getFullYear(),it:{tf:d.it[0],ma:d.it[1],ch:d.it[2],fb:d.it[3],sa:d.it[4]},rows:d.rows,at:Date.now(),st:"sent",note:""});
+  m.textContent="✓ ወደ ዳይሬክተር ተልኳል";await tpLoadMine();tpDraw()}catch(e){m.textContent=(e&&e.code==="permission-denied")?"አልተፈቀደም — Admin በ Firebase Rules ላይ «tos» መጨመር አለበት።":"ስህተት: "+((e&&e.code)||e)}}
+function tpNorm(x){var it=x.it||{};return Object.assign({},x,{it:[it.tf||0,it.ma||0,it.ch||0,it.fb||0,it.sa||0],rows:x.rows||[]})}
+async function tpDir(){var c=$("tpd"),b=$("tpd_b");if(!c||!b)return;var on=isAdm||(ME&&ME.role==="director");c.classList.toggle("hide",!on);if(!on)return;
+ try{var r=await getDocs(collection(db,"tos"));TPDL=r.docs.map(function(d){return Object.assign({id:d.id},d.data())})}catch(e){b.innerHTML='<div class="msg">'+esc((e&&e.code==="permission-denied")?"አልተፈቀደም — Admin በ Firebase Rules ላይ «tos» መጨመር አለበት።":"ስህተት: "+((e&&e.code)||e))+'</div>';return}
+ tpDirDraw()}
+function tpFiltered(){return TPDL.filter(function(x){return!TPDF||(x.cls+"|"+x.ex+"|"+x.sem)===TPDF}).sort(function(a,z){return z.at-a.at})}
+function tpDirDraw(){var b=$("tpd_b");if(!b)return;var opts={};TPDL.forEach(function(x){opts[x.cls+"|"+x.ex+"|"+x.sem]=x.cls+" · "+tpExN(x.ex)+" · Sem "+tsSem(x.sem)});
+ var L=tpFiltered(),h='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><select id="tpd_f" style="width:auto"><option value="">ሁሉም</option>'+Object.keys(opts).sort().map(function(k){return'<option value="'+esc(k)+'"'+(TPDF===k?" selected":"")+'>'+esc(opts[k])+'</option>'}).join("")+'</select><button class="btn g" data-tpr2="1" style="margin:0">🔄 አድስ</button><button class="btn" data-tppa="1" style="margin:0"'+(L.length?'':' disabled')+'>🖨 ሁሉንም አትም ('+L.length+')</button></div>';
+ h+=L.map(function(x){return'<div style="border:1px solid var(--bd);border-radius:10px;padding:8px 10px;margin:6px 0"><b>'+esc(x.byName||"")+'</b> · '+esc(x.cls)+' · '+esc(x.sn||x.sub)+' · '+tpExN(x.ex)+' · Sem '+tsSem(x.sem)+'<br><small>'+(TPST[x.st]?TPST[x.st].split(" —")[0].replace("ዳይሬክተር ይጠብቃል","ይጠብቃል"):esc(x.st))+' · '+(x.rows||[]).length+' ረድፍ · '+(x.N||0)+' ጥያቄ'+(x.note?' · 📝 '+esc(x.note):'')+'</small><div style="margin-top:6px"><button class="btn g" style="margin:0 4px 0 0;padding:4px 8px" data-tpv2="'+esc(x.id)+'">👁</button><button class="btn g" style="margin:0 4px 0 0;padding:4px 8px" data-tpp2="'+esc(x.id)+'">🖨</button>'+(x.st!=="ok"?'<button class="btn" style="margin:0 4px 0 0;padding:4px 8px" data-tpok="'+esc(x.id)+'">✓ ተቀበል</button>':'')+(x.st!=="back"?'<button class="btn r" style="margin:0;padding:4px 8px" data-tpbk="'+esc(x.id)+'">↩ መልስ</button>':'')+'</div></div>'}).join("")||'<div class="msg">የተላከ Table of Specification የለም።</div>';
+ b.innerHTML=h}
+function tpFind(id){return TPDL.concat(TPL).filter(function(x){return x.id===id})[0]}
+async function tpSet(id,st,note){var x=tpFind(id);if(!x)return;try{await updateDoc(doc(db,"tos",id),{st:st,note:note,rat:Date.now(),rby:isAdm?"Admin":(ME.name||"")});x.st=st;x.note=note;tpDirDraw()}catch(e){alert((e&&e.code==="permission-denied")?"አልተፈቀደም — Rules":"ስህተት: "+((e&&e.code)||e))}}
+document.addEventListener("click",function(e){var t=e.target;if(!t.closest)return;var q=function(a){var b=t.closest("["+a+"]");return b?b.getAttribute(a):null},id,v;
+ if((v=q("data-tpdel"))!==null){TP.rows.splice(+v,1);if(!TP.rows.length)TP.rows=[{c:"",s:"",p:""}];tpSaveDraft();tpDraw();return}
+ if(t.closest("[data-tpadd]")){if(TP.rows.length<40){var l=TP.rows[TP.rows.length-1];TP.rows.push({c:l?l.c:"",s:"",p:""});tpSaveDraft();tpDraw()}return}
+ if(t.closest("[data-tpaddc]")){if(TP.rows.length<40){TP.rows.push({c:"",s:"",p:""});tpSaveDraft();tpDraw()}return}
+ if(t.closest("[data-tpp]")){var d=TP.d;if(!d)return;if(d.msg.length){$("tp_m").textContent="መጀመሪያ ማስጠንቀቂያዎቹን ያስተካክሉ።";return}tpPrint(tpPage(d,ME.name||""));return}
+ if(t.closest("[data-tps]")){tpSend();return}
+ if((id=q("data-tpv"))){var x=tpFind(id);if(x){x=tpNorm(x);tsModal('<h3 style="margin-top:0;font-size:15px">'+esc(tpTitle(x))+'</h3><p>'+esc(x.cls)+' · '+esc(x.sn||"")+'</p><div class="anw">'+tpHtml(x,false)+'</div>'+(x.note?'<p>📝 '+esc(x.note)+'</p>':''))}return}
+ if((id=q("data-tped"))){var y=tpFind(id);if(y){TP.k=y.cls+"|"+y.sub;TP.sem=y.sem;TP.ex=y.ex;TP.N=y.N;TP.rows=(y.rows||[]).map(function(r){return{c:r.c||"",s:r.s||"",p:r.p||""}});var i2=y.it||{};TP.it=[i2.tf||0,i2.ma||0,i2.ch||0,i2.fb||0,i2.sa||0];TP.auto=false;tpSaveDraft();tpDraw();var cc=$("tp");if(cc)cc.scrollIntoView({behavior:"smooth"})}return}
+ if((id=q("data-tpx"))){if(!confirm("ይህ ይሰረዝ?"))return;deleteDoc(doc(db,"tos",id)).then(function(){return tpLoadMine()}).then(tpDraw).catch(function(er){alert((er&&er.code==="permission-denied")?"አልተፈቀደም":"ስህተት: "+((er&&er.code)||er))});return}
+ if((id=q("data-tpv2"))){var z=tpFind(id);if(z){z=tpNorm(z);tsModal('<h3 style="margin-top:0;font-size:15px">'+esc(tpTitle(z))+'</h3><p>'+esc(z.byName||"")+' · '+esc(z.cls)+' · '+esc(z.sn||"")+'</p><div class="anw">'+tpHtml(z,false)+'</div>')}return}
+ if((id=q("data-tpp2"))){var w=tpFind(id);if(w)tpPrint(tpPage(tpNorm(w),w.byName||"",w.note));return}
+ if(t.closest("[data-tppa]")){var L=tpFiltered();if(L.length)tpPrint(L.map(function(x){return tpPage(tpNorm(x),x.byName||"",x.note)}).join(""));return}
+ if((id=q("data-tpok"))){tpSet(id,"ok","");return}
+ if((id=q("data-tpbk"))){var n=prompt("ለመምህሩ የሚላክ ማስታወሻ (ምን ይስተካከል?)");if(n===null)return;tpSet(id,"back",String(n).trim().slice(0,300));return}
+ if(t.closest("[data-tpr2]")){tpDir();return}});
+document.addEventListener("input",function(e){var t=e.target;if(!t||!t.getAttribute)return;var i=t.getAttribute("data-tpr"),f;
+ if(i!==null){f=t.getAttribute("data-f");TP.rows[+i][f]=f==="p"?(t.value===""?"":Math.max(0,+t.value||0)):t.value.slice(0,120);tpSaveDraft();tpPv();return}
+ if(t.id==="tp_n"){TP.N=t.value===""?0:Math.max(0,Math.min(100,Math.floor(+t.value||0)));tpSaveDraft();tpPv();return}
+ if(t.getAttribute("data-tpit")!==null){var cur=TP.it&&TP.it.length===5?TP.it.slice():tpCalc().it.slice();cur[+t.getAttribute("data-tpit")]=Math.max(0,Math.floor(+t.value||0));TP.it=cur;TP.auto=false;var au=$("tp_au");if(au)au.checked=false;tpSaveDraft();tpPv()}});
+document.addEventListener("change",function(e){var i=e.target&&e.target.id;
+ if(i==="tp_k"||i==="tp_s"||i==="tp_e"){tpSaveDraft();if(i==="tp_k")TP.k=e.target.value;else if(i==="tp_s")TP.sem=e.target.value;else TP.ex=e.target.value;tpLoadDraft();tpDraw()}
+ else if(i==="tp_au"){TP.auto=e.target.checked;if(!TP.auto&&TP.d)TP.it=TP.d.it.slice();tpSaveDraft();tpPv()}
+ else if(i==="tpd_f"){TPDF=e.target.value;tpDirDraw()}});
 var FC=null,FXL=false;
 async function dashFocus(){try{FC=(await getDocs(collection(db,"focus"))).docs.map(function(d){return Object.assign({id:d.id},d.data())}).sort(function(a,b){return b.at-a.at}).slice(0,6)}catch(e){FC=[]}dashDraw()}
 function dsFocus(){if(!FXL){FXL=true;dashFocus()}
@@ -886,7 +1011,7 @@ function dashDraw(){var d=$("dsh");if(!d||!auth.currentUser)return;
   var m=S.filter(function(x){return/^m/i.test(x.g||"")}).length,f=S.filter(function(x){return/^f/i.test(x.g||"")}).length,byC={};
   S.forEach(function(x){(byC[x.gr]=byC[x.gr]||[]).push(x)});var cn=Object.keys(byC).sort(cmp);
   h+=dsTiles([["ጠቅላላ ተማሪ",S.length],["ወንድ / ሴት",m+" / "+f],["ክፍሎች",cn.length],["መምህራን",ST.length],["ቅርንጫፎች",BR.length],["አዲስ ቅሬታ",cmpl],["ፈቃድ በመጠባበቅ",dsNum("lvc",/\((\d+)/)]]);
-  h+=dsBtns([["mk","📋 Marklist"],["fc","📌 የሳምንቱ ትኩረት"],["tsd","📦 Transfer"],["and","📊 ትንተና"],["ad","🛡 Admin"],["lv","🗓 ፈቃድ"],["cp","📨 ቅሬታ"]]);
+  h+=dsBtns([["mk","📋 Marklist"],["fc","📌 የሳምንቱ ትኩረት"],["tsd","📦 Transfer"],["and","📊 ትንተና"],["tpd","📐 Table of Spec"],["ad","🛡 Admin"],["lv","🗓 ፈቃድ"],["cp","📨 ቅሬታ"]]);
   try{var cv=cn.map(function(c){var L=byC[c].filter(function(x){return Object.keys(x.a||{}).length}),t=0;L.forEach(function(x){t+=calc(x).avg});return[c,L.length?t/L.length:0]});if(cv.some(function(x){return x[1]>0}))h+='<div class="card" style="margin:12px 0 0"><h2 style="margin-top:0">📊 Academic Performance <small style="font-weight:400;color:var(--mu)">(አማካይ % በክፍል)</small></h2><div class="cht">'+cv.map(function(x){return'<div><b>'+d1(x[1])+'</b><i style="height:'+Math.max(2,Math.round(x[1]*1.15))+'px"></i><span>'+esc(x[0].replace(/^Grade\s*/i,""))+'</span></div>'}).join("")+'</div></div>'}catch(e){}
   var mx=Math.max.apply(null,cn.map(function(c){return byC[c].length}).concat([1]));
   h+='<h2 style="margin-top:6px">ተማሪዎች በክፍል</h2>'+(cn.map(function(c){var n=byC[c].length,pc=Math.round(n/mx*100);return'<div style="font-size:13px;display:flex;justify-content:space-between"><span>'+esc(c)+'</span><b>'+n+'</b></div><div class="pb"><i style="width:'+pc+'%"></i></div>'}).join("")||'<div class="msg">ተማሪ የለም።</div>');
@@ -894,7 +1019,7 @@ function dashDraw(){var d=$("dsh");if(!d||!auth.currentUser)return;
  }else{
   var cls=(ME&&ME.cls)||[],subs=(ME&&ME.sub)||[],mine=S.filter(function(x){return cls.indexOf(x.gr)>-1});
   h+=dsTiles([["የተመደቡ ክፍሎች",cls.length],["ትምህርቶች",subs.length],["ተማሪዎች",mine.length],["አዲስ ቅሬታ",cmpl]]);
-  h+=dsBtns(ME&&ME.role==="director"?[["dv","📊 የውጤት ክትትል"],["fc","📌 የሳምንቱ ትኩረት"],["tsd","📦 Transfer"],["and","📊 የትንተና ሪፖርት"],["cp","📨 ቅሬታ"],["rp","📝 ሪፖርት"],["ib","📥 መልዕክት"],["lv","🗓 ፈቃድ"]]:[["mk","📋 Marklist"],["an","📊 የውጤት ትንተና"],["fc","📌 የሳምንቱ ትኩረት"],["mc","📚 Material"],["cp","📨 ቅሬታ"],["ib","📥 መልዕክት"],["lv","🗓 ፈቃድ"]]);
+  h+=dsBtns(ME&&ME.role==="director"?[["dv","📊 የውጤት ክትትል"],["fc","📌 የሳምንቱ ትኩረት"],["tsd","📦 Transfer"],["and","📊 የትንተና ሪፖርት"],["tpd","📐 Table of Spec"],["cp","📨 ቅሬታ"],["rp","📝 ሪፖርት"],["ib","📥 መልዕክት"],["lv","🗓 ፈቃድ"]]:[["mk","📋 Marklist"],["an","📊 የውጤት ትንተና"],["tp","📐 Table of Spec"],["fc","📌 የሳምንቱ ትኩረት"],["mc","📚 Material"],["cp","📨 ቅሬታ"],["ib","📥 መልዕክት"],["lv","🗓 ፈቃድ"]]);
   var rows=[];cls.forEach(function(c){var L=S.filter(function(x){return x.gr===c});subs.forEach(function(sc){var sx=SUB.filter(function(y){return y[0]===sc})[0];if(sx&&subsOf(c).some(function(y){return y[0]===sc}))rows.push([c,snm(c,sc,sx[1]),L,sc])})});
   if(!(ME&&ME.role==="director"))h+='<h2 style="margin-top:6px">የውጤት አሞላል</h2>'+(rows.length?rows.slice(0,8).map(function(r){return dsBar(r[0]+" · "+r[1]+" · Sem I"+(SM&&SM["1"]===false?" 🔒":""),dsFill(r[2],r[3],"1"),r[2].length)+dsBar(r[0]+" · "+r[1]+" · Sem II"+(SM&&SM["2"]===false?" 🔒":""),dsFill(r[2],r[3],"2"),r[2].length,"b2")}).join("")+(rows.length>8?'<div class="msg" style="color:var(--mu)">… እና '+(rows.length-8)+' ተጨማሪ</div>':''):'<div class="msg">ክፍል ወይም ትምህርት አልተመደበልዎትም። Admin ያነጋግሩ።</div>');
  }
@@ -1396,7 +1521,7 @@ function rcOpen(H){if(!(ME&&ME.pr===true)){alert("Report Card ለማተም Admin
   if(!sel.length){$("rc_m").textContent="ተማሪ ይምረጡ።";return}
   rc2Print(H,rows.filter(function(r){return sel.indexOf(r.i)>-1}),cm,$("rc_rk").checked)}}
 $("tsh_b").addEventListener("click",function(e){var i=e.target.getAttribute&&e.target.getAttribute("data-rcb"),H=i!=null&&TSH[i];if(H)rcOpen(H)});
-window.tsLoad=function(){tsTeacher();tsDir();tsHr();ckDraw();anDraw();anDir()};
+window.tsLoad=function(){tsTeacher();tsDir();tsHr();ckDraw();anDraw();anDir();tpDraw();tpDir()};
 </script>
 <div id="wel" class="hide"></div>
 <div id="ced" class="hide"></div>
